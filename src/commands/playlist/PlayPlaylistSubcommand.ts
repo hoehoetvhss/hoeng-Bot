@@ -365,7 +365,7 @@ export class PlayPlaylistSubcommand extends BasePlaylistSubcommand {
      */
     private async startPlayback(context: PlaylistSubcommandContext, player: Player, stopRadio = false): Promise<void> {
         if (!player.playing) {
-            const volume = applyPlayerVolume(context.bot, player);
+            const volume = await applyPlayerVolume(context.bot, player);
 
             // Retry playback a few times so a transient rate limit (HTTP 429)
             // does not destroy the player right after loading a playlist
@@ -374,7 +374,7 @@ export class PlayPlaylistSubcommand extends BasePlaylistSubcommand {
             for (let attempt = 0; attempt < PLAY_RETRY_ATTEMPTS; attempt++) {
                 try {
                     await player.play();
-                    player.filters.setVolume(volume);
+                    await applyPlayerVolume(context.bot, player, volume);
                     return;
                 } catch (error) {
                     if (attempt < PLAY_RETRY_ATTEMPTS - 1) {

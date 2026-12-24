@@ -291,7 +291,7 @@ export class PlayCommand extends BaseCommand {
         }
 
         if (!player.playing) {
-            const targetVolume = applyPlayerVolume(bot, player);
+            const targetVolume = await applyPlayerVolume(bot, player);
             let playSucceeded = true;
             await player.play().catch(async (error) => {
                 playSucceeded = false;
@@ -303,7 +303,7 @@ export class PlayCommand extends BaseCommand {
                 return player.destroy();
             });
             if (playSucceeded) {
-                player.filters.setVolume(targetVolume);
+                await applyPlayerVolume(bot, player, targetVolume);
             }
         }
     }

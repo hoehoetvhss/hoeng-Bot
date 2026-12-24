@@ -223,7 +223,7 @@ export class RadioCommand extends BaseCommand {
                     }
                     await player.skip();
                 } else {
-                    const targetVolume = applyPlayerVolume(bot, player);
+                    const targetVolume = await applyPlayerVolume(bot, player);
                     let playSucceeded = true;
                     await player.play().catch(async (error) => {
                         playSucceeded = false;
@@ -231,7 +231,7 @@ export class RadioCommand extends BaseCommand {
                         return player!.destroy();
                     });
                     if (playSucceeded) {
-                        player.filters.setVolume(targetVolume);
+                        await applyPlayerVolume(bot, player, targetVolume);
                     }
                 }
 

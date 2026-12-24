@@ -5,7 +5,7 @@ import { BaseCommand } from './base/BaseCommand.js';
 import { CommandCategory } from '../@types/index.js';
 import { embeds } from '../embeds/index.js';
 import { VolumeButtonId } from '../@types/index.js';
-import { getEffectiveVolume } from '../utils/functions/playerVolume.js';
+import { applyPlayerVolume, getEffectiveVolume } from '../utils/functions/playerVolume.js';
 
 import type { Client } from 'discord.js';
 import type { Player } from 'lavashark';
@@ -144,8 +144,7 @@ export class VolumeCommand extends BaseCommand {
                 return collector.stop();
             }
 
-            player.setting.volume = newVolume;
-            player.filters.setVolume(newVolume);
+            await applyPlayerVolume(bot, player, newVolume);
 
             await client.dashboard.update(player, player.current!);
 
@@ -208,8 +207,7 @@ export class VolumeCommand extends BaseCommand {
             return;
         }
 
-        player.setting.volume = vol;
-        player.filters.setVolume(vol);
+        await applyPlayerVolume(bot, player, vol);
 
         await client.dashboard.update(player, player.current!);
 

@@ -14,7 +14,6 @@ import { embeds } from '../embeds/index.js';
 import { PermissionManager } from '../lib/PermissionManager.js';
 import { playerFilterManager } from '../lib/PlayerFilterManager.js';
 import { filtersConfig, PLUGIN_FILTER_LIMITS } from '../utils/constants.js';
-import { applyPlayerVolume } from '../utils/functions/playerVolume.js';
 
 import type { Client } from 'discord.js';
 import type { Player } from 'lavashark';
@@ -369,7 +368,6 @@ export class FilterCommand extends BaseCommand {
         if (effectName === 'clear') {
             const preserveNormalization = Boolean(bot.guildNormalizationManager?.get(player.guildId));
             await playerFilterManager.clearFilters(player, preserveNormalization);
-            applyPlayerVolume(bot, player);
             await this.#replyFilterApplied(bot, context, 'clear');
             return;
         }
@@ -388,7 +386,6 @@ export class FilterCommand extends BaseCommand {
             return;
         }
 
-        applyPlayerVolume(bot, player);
         await this.#replyFilterApplied(bot, context, effectName);
     }
 
@@ -418,7 +415,6 @@ export class FilterCommand extends BaseCommand {
 
             if (player && player.playing) {
                 await playerFilterManager.removePluginFilter(player, 'normalization');
-                applyPlayerVolume(bot, player);
             }
 
             const statusLabel = isDefault !== null ? 'normalization (off, default cleared)' : 'normalization (off)';
@@ -446,8 +442,6 @@ export class FilterCommand extends BaseCommand {
                 await this.#replyPluginUnsupported(bot, context, 'normalization');
                 return;
             }
-
-            applyPlayerVolume(bot, player);
         }
 
         if (isDefault === true) {
@@ -501,7 +495,6 @@ export class FilterCommand extends BaseCommand {
             return;
         }
 
-        applyPlayerVolume(bot, player);
         await this.#replyFilterApplied(
             bot,
             context,
@@ -545,7 +538,6 @@ export class FilterCommand extends BaseCommand {
             return;
         }
 
-        applyPlayerVolume(bot, player);
         await this.#replyFilterApplied(bot, context, `echo (length: ${echoLength}s, decay: ${decay})`);
     }
 
@@ -561,7 +553,7 @@ export class FilterCommand extends BaseCommand {
         const lines: string[] = [];
 
         for (const [key, value] of Object.entries(active)) {
-            if (value === undefined || key === 'volume') continue;
+            if (value === undefined) continue;
             if (key === 'pluginFilters' && typeof value === 'object' && value !== null) {
                 for (const [pluginKey, pluginValue] of Object.entries(value)) {
                     if (pluginValue !== undefined) {
@@ -614,7 +606,6 @@ export class FilterCommand extends BaseCommand {
             if (effectName === 'clear') {
                 const preserveNormalization = Boolean(bot.guildNormalizationManager?.get(player.guildId));
                 await playerFilterManager.clearFilters(player, preserveNormalization);
-                applyPlayerVolume(bot, player);
             } else {
                 if (!Object.keys(filtersConfig).includes(effectName)) {
                     await context.reply({
@@ -643,8 +634,6 @@ export class FilterCommand extends BaseCommand {
                     collector.stop();
                     return;
                 }
-
-                applyPlayerVolume(bot, player);
             }
 
             if (context.isMessage()) {

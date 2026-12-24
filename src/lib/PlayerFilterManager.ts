@@ -34,12 +34,18 @@ export type GuildFilterState = FilterOptions & {
     pluginFilters?: PluginFilterMap;
 };
 
+/**
+ * Manages active audio filters per guild and synchronizes them with LavaShark's native player filters.
+ */
 export class PlayerFilterManager {
     readonly #activeFilters = new Map<string, GuildFilterState>();
     readonly #nodeFiltersCache = new Map<string, { filters: string[]; expiresAt: number }>();
     readonly #sessionInitialized = new Set<string>();
     static readonly #CACHE_TTL_MS = 60_000;
 
+    /**
+     * Return a shallow copy of the active filter state for a guild.
+     */
     public getActiveFilters(guildId: string): GuildFilterState {
         const state = this.#activeFilters.get(guildId);
         if (!state) return {};
@@ -50,15 +56,23 @@ export class PlayerFilterManager {
         };
     }
 
+    /**
+     * Check whether any standard or plugin filter is currently active for a guild.
+     */
     public hasActiveFilters(guildId: string): boolean {
         const state = this.#activeFilters.get(guildId);
         if (!state) return false;
 
-        const hasStandard = Object.keys(state).some((key) => key !== 'pluginFilters' && key !== 'volume');
+        const hasStandard = Object.entries(state).some(
+            ([key, value]) => key !== 'pluginFilters' && value !== undefined,
+        );
         const hasPlugin = state.pluginFilters ? Object.keys(state.pluginFilters).length > 0 : false;
         return hasStandard || hasPlugin;
     }
 
+    /**
+     * Fetch and cache the list of filter names supported by the player's current Lavalink node.
+     */
     public async getSupportedFilters(player: Player): Promise<string[] | null> {
         const node = player.node;
         if (!node) return null;
@@ -81,12 +95,19 @@ export class PlayerFilterManager {
         }
     }
 
+    /**
+     * Check whether the player's current Lavalink node supports the given plugin filter.
+     */
     public async isPluginFilterSupported(player: Player, filterKey: PluginFilterKey): Promise<boolean> {
         const supported = await this.getSupportedFilters(player);
         if (supported === null) return true;
         return supported.includes(filterKey);
     }
 
+    /**
+     * Apply a named filter preset while preserving active normalization when the preset does not override it.
+     * @returns The first unsupported plugin filter key, or `null` when applied successfully.
+     */
     public async applyPreset(player: Player, presetName: PresetFilterName): Promise<PluginFilterKey | null> {
         const preset = filtersConfig[presetName] as GuildFilterState;
 
@@ -118,6 +139,10 @@ export class PlayerFilterManager {
         return null;
     }
 
+    /**
+     * Enable or update a single Lavalink plugin filter for the player.
+     * @returns `false` if the current node does not support the plugin filter.
+     */
     public async setPluginFilter<K extends PluginFilterKey>(
         player: Player,
         filterKey: K,
@@ -142,6 +167,9 @@ export class PlayerFilterManager {
         return true;
     }
 
+    /**
+     * Remove a single plugin filter, clearing all filters if no other filters remain active.
+     */
     public async removePluginFilter(player: Player, filterKey: PluginFilterKey): Promise<void> {
         const current = this.getActiveFilters(player.guildId);
         if (!current.pluginFilters || !(filterKey in current.pluginFilters)) {
@@ -157,7 +185,9 @@ export class PlayerFilterManager {
             pluginFilters: hasRemainingPlugin ? nextPluginFilters : undefined,
         };
 
-        const hasRemainingStandard = Object.keys(nextState).some((key) => key !== 'pluginFilters' && key !== 'volume');
+        const hasRemainingStandard = Object.entries(nextState).some(
+            ([key, value]) => key !== 'pluginFilters' && value !== undefined,
+        );
         if (!hasRemainingPlugin && !hasRemainingStandard) {
             await this.clearFilters(player, false);
             return;
@@ -167,6 +197,9 @@ export class PlayerFilterManager {
         await this.#sendFilters(player, nextState);
     }
 
+    /**
+     * Apply the guild's default normalization filter once per playback session when configured.
+     */
     public async ensureDefaultNormalization(bot: Bot, player: Player): Promise<void> {
         if (this.#sessionInitialized.has(player.guildId)) {
             return;
@@ -186,6 +219,9 @@ export class PlayerFilterManager {
         await this.setPluginFilter(player, 'normalization', defaultConfig);
     }
 
+    /**
+     * Clear all active filters on the player, optionally keeping the active normalization filter.
+     */
     public async clearFilters(player: Player, preserveNormalization = false): Promise<void> {
         const current = this.getActiveFilters(player.guildId);
         const preservedNormalization = preserveNormalization ? current.pluginFilters?.normalization : undefined;
@@ -202,25 +238,20 @@ export class PlayerFilterManager {
         }
 
         this.#activeFilters.delete(player.guildId);
-        await player.node?.rest.updatePlayer(player.guildId, { filters: { pluginFilters: {} } });
+        await player.filters.clear();
     }
 
+    /**
+     * Discard cached filter and session state when a player is destroyed.
+     */
     public clearState(guildId: string): void {
         this.#activeFilters.delete(guildId);
         this.#sessionInitialized.delete(guildId);
     }
 
+    // Delegate to LavaShark's native Filters API so node failover (moveNode) restores active filters automatically.
     async #sendFilters(player: Player, state: GuildFilterState): Promise<void> {
-        const payload: FilterOptions = { ...state };
-        delete payload.volume;
-
-        if (state.equalizer) {
-            Object.assign(payload, {
-                equalizer: state.equalizer.map((gain, band) => ({ band, gain })),
-            });
-        }
-
-        await player.node?.rest.updatePlayer(player.guildId, { filters: payload });
+        await player.filters.set(state);
     }
 }
 

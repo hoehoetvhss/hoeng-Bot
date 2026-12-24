@@ -51,7 +51,7 @@ export class JoinCommand extends BaseCommand {
             await player.connect();
 
             player.metadata = context.isMessage() ? context.getMessage() : context.getInteraction();
-            applyPlayerVolume(bot, player);
+            await applyPlayerVolume(bot, player);
 
             // Set idle voice status
             if (player.voiceChannelId) {

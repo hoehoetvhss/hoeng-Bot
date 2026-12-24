@@ -238,7 +238,7 @@ export class SearchCommand extends BaseCommand {
         player.addTracks(tracksToAdd, requester as any);
 
         if (!player.playing) {
-            const targetVolume = applyPlayerVolume(bot, player);
+            const targetVolume = await applyPlayerVolume(bot, player);
             let playSucceeded = true;
             await player.play().catch(async (error) => {
                 playSucceeded = false;
@@ -250,7 +250,7 @@ export class SearchCommand extends BaseCommand {
                 return player.destroy();
             });
             if (playSucceeded) {
-                player.filters.setVolume(targetVolume);
+                await applyPlayerVolume(bot, player, targetVolume);
             }
         }
 
@@ -308,7 +308,7 @@ export class SearchCommand extends BaseCommand {
         player.addTracks(track, requester as any);
 
         if (!player.playing) {
-            const targetVolume = applyPlayerVolume(bot, player);
+            const targetVolume = await applyPlayerVolume(bot, player);
             let playSucceeded = true;
             await player.play().catch(async (error) => {
                 playSucceeded = false;
@@ -320,7 +320,7 @@ export class SearchCommand extends BaseCommand {
                 return player.destroy();
             });
             if (playSucceeded) {
-                player.filters.setVolume(targetVolume);
+                await applyPlayerVolume(bot, player, targetVolume);
             }
         }
 
@@ -397,7 +397,7 @@ export class SearchCommand extends BaseCommand {
             player.addTracks(selectedTrack, requester as any);
 
             if (!player.playing) {
-                const targetVolume = applyPlayerVolume(bot, player);
+                const targetVolume = await applyPlayerVolume(bot, player);
                 let playSucceeded = true;
                 await player.play().catch(async (error) => {
                     playSucceeded = false;
@@ -417,7 +417,7 @@ export class SearchCommand extends BaseCommand {
                     return player.destroy();
                 });
                 if (playSucceeded) {
-                    player.filters.setVolume(targetVolume);
+                    await applyPlayerVolume(bot, player, targetVolume);
                 }
             }
 

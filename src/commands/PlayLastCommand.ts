@@ -115,7 +115,7 @@ export class PlayLastCommand extends BaseCommand {
         const requester = context.isMessage() ? context.getMessage().author : context.getInteraction().user;
 
         newPlayer.addTracks(lastTrack, requester as any);
-        const targetVolume = applyPlayerVolume(bot, newPlayer);
+        const targetVolume = await applyPlayerVolume(bot, newPlayer);
 
         let playSucceeded = true;
         await newPlayer.play().catch(async (error) => {
@@ -125,7 +125,7 @@ export class PlayLastCommand extends BaseCommand {
             return newPlayer.destroy();
         });
         if (playSucceeded) {
-            newPlayer.filters.setVolume(targetVolume);
+            await applyPlayerVolume(bot, newPlayer, targetVolume);
         }
 
         await this.#replyWithTrackEmbed(bot, client, context, lastTrack);

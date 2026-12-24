@@ -29,8 +29,8 @@ export class TrackStartEvent extends BaseLavaSharkEvent<'trackStart'> {
 
         // Re-sync volume after playback starts in case initial setVolume raced with node assignment or play()
         const targetVolume = getTargetVolume(bot, player);
-        if (player.filters.active.volume !== targetVolume || player.setting?.volume !== targetVolume) {
-            applyPlayerVolume(bot, player, targetVolume);
+        if (player.volume !== targetVolume || player.setting?.volume !== targetVolume) {
+            await applyPlayerVolume(bot, player, targetVolume);
         }
 
         await playerFilterManager.ensureDefaultNormalization(bot, player);

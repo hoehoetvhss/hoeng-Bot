@@ -397,7 +397,7 @@ export class QueuePersistence {
             // Restore settings and start playback immediately with the first track
             player.queue.add(firstTrack);
             player.setRepeatMode(queueData.repeatMode);
-            applyPlayerVolume(this.bot, player, queueData.volume);
+            await applyPlayerVolume(this.bot, player, queueData.volume);
 
             // Wait for Discord voice handshake so play() does not race ahead of Lavalink voiceState
             await player.connect();
@@ -412,7 +412,7 @@ export class QueuePersistence {
             }
 
             // Re-apply volume after play() completes to avoid REST ordering races
-            applyPlayerVolume(this.bot, player, queueData.volume);
+            await applyPlayerVolume(this.bot, player, queueData.volume);
 
             // Seek to saved position after playback starts
             if (queueData.position > 0) {

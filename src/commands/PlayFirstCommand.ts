@@ -296,7 +296,7 @@ export class PlayFirstCommand extends BaseCommand {
 
             if (!player.playing) {
                 player.addTracks(tracks, requester as any);
-                const targetVolume = applyPlayerVolume(bot, player);
+                const targetVolume = await applyPlayerVolume(bot, player);
                 let playSucceeded = true;
                 await player.play().catch(async (error) => {
                     playSucceeded = false;
@@ -308,7 +308,7 @@ export class PlayFirstCommand extends BaseCommand {
                     return player.destroy();
                 });
                 if (playSucceeded) {
-                    player.filters.setVolume(targetVolume);
+                    await applyPlayerVolume(bot, player, targetVolume);
                 }
             } else {
                 const firstTrack = tracks[0];
@@ -318,7 +318,7 @@ export class PlayFirstCommand extends BaseCommand {
                     player.queue.tracks.unshift(...restTracks);
                 }
 
-                applyPlayerVolume(bot, player);
+                await applyPlayerVolume(bot, player);
                 await player.prioritizePlay(firstTrack, requester as any).catch(async (error) => {
                     bot.logger.error(bot.shardId, 'Error playing track: ' + error);
                     await context.replyError(
@@ -334,7 +334,7 @@ export class PlayFirstCommand extends BaseCommand {
 
             if (!player.playing) {
                 player.addTracks(track, requester as any);
-                const targetVolume = applyPlayerVolume(bot, player);
+                const targetVolume = await applyPlayerVolume(bot, player);
                 let playSucceeded = true;
                 await player.play().catch(async (error) => {
                     playSucceeded = false;
@@ -346,10 +346,10 @@ export class PlayFirstCommand extends BaseCommand {
                     return player.destroy();
                 });
                 if (playSucceeded) {
-                    player.filters.setVolume(targetVolume);
+                    await applyPlayerVolume(bot, player, targetVolume);
                 }
             } else {
-                applyPlayerVolume(bot, player);
+                await applyPlayerVolume(bot, player);
                 await player.prioritizePlay(track, requester as any).catch(async (error) => {
                     bot.logger.error(bot.shardId, 'Error playing track: ' + error);
                     await context.replyError(
