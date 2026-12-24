@@ -25,7 +25,7 @@ export const useBotStore = defineStore('bot', () => {
             const api = useApi();
             summary.value = await api.getBotSummary();
         } catch {
-            summaryError.value = 'Failed to load bot summary.';
+            summaryError.value = 'index.summaryLoadFailed';
         } finally {
             summaryLoading.value = false;
         }
@@ -38,7 +38,7 @@ export const useBotStore = defineStore('bot', () => {
             const api = useApi();
             runtime.value = await api.getBotRuntime();
         } catch {
-            runtimeError.value = 'Failed to load runtime status.';
+            runtimeError.value = 'index.runtimeLoadFailed';
         } finally {
             runtimeLoading.value = false;
         }
@@ -51,7 +51,7 @@ export const useBotStore = defineStore('bot', () => {
             const api = useApi();
             intents.value = await api.getBotIntents();
         } catch {
-            intentsError.value = 'Failed to load intent configuration.';
+            intentsError.value = 'index.intentsLoadFailed';
         } finally {
             intentsLoading.value = false;
         }

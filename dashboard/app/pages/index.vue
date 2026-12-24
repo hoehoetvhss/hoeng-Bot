@@ -44,11 +44,13 @@
                         <span class="font-medium text-snow">{{ botStore.summary.environment.cpu }}</span>
                     </li>
                     <li class="flex justify-between text-sm">
-                        <span class="text-muted">Startup Time</span>
+                        <span class="text-muted">{{ $t('index.startupTime') }}</span>
                         <span class="font-medium text-snow">{{ startupTimeStr }}</span>
                     </li>
                 </ul>
-                <p v-else class="text-sm text-danger">{{ botStore.summaryError || $t('common.failedToLoad') }}</p>
+                <p v-else class="text-sm text-danger">
+                    {{ botStore.summaryError ? $t(botStore.summaryError) : $t('common.failedToLoad') }}
+                </p>
             </div>
 
             <!-- Guild Overview -->
@@ -62,7 +64,9 @@
                 <template v-else-if="botStore.summary">
                     <div class="mb-4 grid grid-cols-2 gap-4">
                         <div>
-                            <p class="text-[11px] font-semibold tracking-wide text-muted">{{ $t('index.totalGuilds') }}</p>
+                            <p class="text-[11px] font-semibold tracking-wide text-muted">
+                                {{ $t('index.totalGuilds') }}
+                            </p>
                             <p class="text-2xl font-bold text-snow">{{ botStore.summary.guilds.total }}</p>
                         </div>
                         <div>
@@ -118,21 +122,27 @@
                         <p class="mt-0.5 text-sm font-medium text-snow">{{ pingStr }}</p>
                     </div>
                     <div>
-                        <p class="text-[11px] font-semibold tracking-wide text-muted">{{ $t('index.activePlayers') }}</p>
+                        <p class="text-[11px] font-semibold tracking-wide text-muted">
+                            {{ $t('index.activePlayers') }}
+                        </p>
                         <p class="mt-0.5 text-sm font-medium text-snow">
                             {{ botStore.runtime.players.total }} ({{ botStore.runtime.players.perShard.join(', ') }})
                         </p>
                     </div>
                 </div>
             </template>
-            <p v-else class="text-sm text-danger">{{ botStore.runtimeError || $t('common.failedToLoad') }}</p>
+            <p v-else class="text-sm text-danger">
+                {{ botStore.runtimeError ? $t(botStore.runtimeError) : $t('common.failedToLoad') }}
+            </p>
         </div>
 
         <!-- Gateway Intents -->
         <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
             <!-- Standard (non-privileged) Intents -->
             <div class="rounded-2xl bg-panel p-8 shadow">
-                <h2 class="mb-1 text-[13px] font-semibold tracking-wide text-muted">{{ $t('index.gatewayIntents') }}</h2>
+                <h2 class="mb-1 text-[13px] font-semibold tracking-wide text-muted">
+                    {{ $t('index.gatewayIntents') }}
+                </h2>
                 <p class="mb-4 text-xs text-fog">{{ $t('index.nonPrivilegedDesc') }}</p>
 
                 <div v-if="botStore.intentsLoading" class="flex min-h-20 items-center justify-center">
@@ -163,12 +173,16 @@
                         </div>
                     </li>
                 </ul>
-                <p v-else class="text-sm text-danger">{{ botStore.intentsError || $t('common.failedToLoad') }}</p>
+                <p v-else class="text-sm text-danger">
+                    {{ botStore.intentsError ? $t(botStore.intentsError) : $t('common.failedToLoad') }}
+                </p>
             </div>
 
             <!-- Privileged Intents -->
             <div class="rounded-2xl bg-panel p-8 shadow">
-                <h2 class="mb-1 text-[13px] font-semibold tracking-wide text-muted">{{ $t('index.privilegedIntents') }}</h2>
+                <h2 class="mb-1 text-[13px] font-semibold tracking-wide text-muted">
+                    {{ $t('index.privilegedIntents') }}
+                </h2>
                 <p class="mb-4 text-xs text-fog">{{ $t('index.privilegedDesc') }}</p>
 
                 <!-- Warning banner -->
@@ -210,7 +224,9 @@
                         </div>
                     </li>
                 </ul>
-                <p v-else class="text-sm text-danger">{{ botStore.intentsError || $t('common.failedToLoad') }}</p>
+                <p v-else class="text-sm text-danger">
+                    {{ botStore.intentsError ? $t(botStore.intentsError) : $t('common.failedToLoad') }}
+                </p>
             </div>
         </div>
     </div>

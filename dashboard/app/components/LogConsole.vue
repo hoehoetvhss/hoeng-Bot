@@ -15,7 +15,7 @@
             class="sticky top-0 z-10 flex items-center justify-center gap-2 border-b border-line bg-input-bg/90 px-4 py-2 text-xs text-sub"
         >
             <span class="inline-block size-3.5 animate-spin rounded-full border-2 border-line border-t-blurple" />
-            Loading older logs...
+            {{ $t('logs.loadingOlder') }}
         </div>
 
         <!-- Initial loading spinner (only shown when there are no entries yet) -->
@@ -25,7 +25,7 @@
 
         <!-- Empty state -->
         <div v-else-if="entries.length === 0" class="flex h-full min-h-80 items-center justify-center text-muted">
-            {{ emptyText }}
+            {{ emptyText || $t('localnode.emptyLogs') }}
         </div>
 
         <!-- Log output -->
@@ -56,7 +56,7 @@ const props = withDefaults(
     }>(),
     {
         loadingOlder: false,
-        emptyText: 'No logs available.',
+        emptyText: '',
         stretch: false,
         nowrap: false,
     },

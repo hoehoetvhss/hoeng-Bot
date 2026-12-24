@@ -21,11 +21,22 @@
     "notRequired": "필요 없음",
     "send": "전송",
     "cancel": "취소",
-    "apply": "적용"
+    "apply": "적용",
+    "confirm": "확인",
+    "ok": "확인",
+    "close": "닫기",
+    "previous": "이전",
+    "next": "다음",
+    "pageOf": "{page} / {total} 페이지",
+    "noPages": "페이지 없음"
   },
   "index": {
     "refreshIn": "{countdown}초 후 갱신",
     "systemInfo": "시스템 정보",
+    "startupTime": "시작 시간",
+    "summaryLoadFailed": "봇 요약 정보를 불러오지 못했습니다.",
+    "runtimeLoadFailed": "런타임 상태를 불러오지 못했습니다.",
+    "intentsLoadFailed": "인텐트 설정을 불러오지 못했습니다.",
     "guildOverview": "서버 개요",
     "totalGuilds": "총 서버 수",
     "shards": "샤드",
@@ -76,7 +87,13 @@
     "running": "실행 중",
     "stopped": "중지됨",
     "starting": "시작 중",
+    "restart": "재시작",
     "restarting": "재시작 중",
+    "statusLoadFailed": "로컬 노드 상태를 불러올 수 없습니다.",
+    "restartSuccess": "로컬 노드를 성공적으로 재시작했습니다.",
+    "restartFailed": "로컬 노드 재시작에 실패했습니다.",
+    "stopSuccess": "로컬 노드를 중지했습니다.",
+    "stopFailed": "로컬 노드 중지에 실패했습니다.",
     "logs": "로그",
     "clear": "지우기",
     "stop": "중지",
@@ -91,7 +108,8 @@
     "title": "로그",
     "autoScroll": "자동 스크롤",
     "clear": "지우기",
-    "searchLogs": "로그 검색..."
+    "searchLogs": "로그 검색...",
+    "loadingOlder": "이전 로그를 불러오는 중..."
   },
   "maintenance": {
     "title": "유지보수",
@@ -105,6 +123,10 @@
   },
   "nodes": {
     "title": "노드",
+    "statusTitle": "노드 상태",
+    "playing": "재생 중",
+    "memory": "메모리",
+    "loadFailed": "노드 상태를 불러오지 못했습니다.",
     "active": "활성",
     "disconnected": "연결 해제됨",
     "ping": "핑",
@@ -136,6 +158,8 @@
     "desc": "서버 목록을 확인하고 재생 상태로 필터링하거나 서버 ID로 검색해 보세요.",
     "searchPlaceholder": "서버 검색...",
     "idPlaceholder": "정확한 서버 ID로 필터링",
+    "guildId": "서버 ID",
+    "loadFailed": "서버 목록을 불러오지 못했습니다.",
     "playingOnly": "재생 중인 서버만",
     "allStates": "모든 상태",
     "playing": "재생 중",
@@ -187,7 +211,15 @@
       "available": "사용 가능",
       "unavailable": "사용 불가",
       "capabilitiesDesc": "사용자가 음성 채널에 연결되어 있는 동안에는 캐시된 음성 상태로부터 참가자 목록을 확인할 수 있습니다.",
-      "notConfigured": "설정 안 됨"
+      "notConfigured": "설정 안 됨",
+      "trackThumbnail": "트랙 썸네일",
+      "connectedCount": "{count}명 연결됨",
+      "voiceStatus": {
+        "deafened": "헤드셋 음소거",
+        "muted": "마이크 음소거",
+        "streaming": "화면 공유 중",
+        "video": "카메라 켜짐"
+      }
     }
   }
 }

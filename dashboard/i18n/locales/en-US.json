@@ -21,11 +21,22 @@
     "notRequired": "Not Required",
     "send": "Send",
     "cancel": "Cancel",
-    "apply": "Apply"
+    "apply": "Apply",
+    "confirm": "Confirm",
+    "ok": "OK",
+    "close": "Close",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} / {total}",
+    "noPages": "No pages"
   },
   "index": {
     "refreshIn": "Refresh in {countdown}s",
     "systemInfo": "System Information",
+    "startupTime": "Startup Time",
+    "summaryLoadFailed": "Failed to load bot summary.",
+    "runtimeLoadFailed": "Failed to load runtime status.",
+    "intentsLoadFailed": "Failed to load intent configuration.",
     "guildOverview": "Guild Overview",
     "totalGuilds": "Total Guilds",
     "shards": "Shards",
@@ -76,7 +87,13 @@
     "running": "Running",
     "stopped": "Stopped",
     "starting": "Starting",
+    "restart": "Restart",
     "restarting": "Restarting",
+    "statusLoadFailed": "Unable to load local node status.",
+    "restartSuccess": "Local node restarted successfully.",
+    "restartFailed": "Failed to restart the local node.",
+    "stopSuccess": "Local node stopped.",
+    "stopFailed": "Failed to stop the local node.",
     "logs": "Logs",
     "clear": "Clear",
     "stop": "Stop",
@@ -91,7 +108,8 @@
     "title": "Logs",
     "autoScroll": "Auto scroll",
     "clear": "Clear",
-    "searchLogs": "Search logs..."
+    "searchLogs": "Search logs...",
+    "loadingOlder": "Loading older logs..."
   },
   "maintenance": {
     "title": "Maintenance",
@@ -105,6 +123,10 @@
   },
   "nodes": {
     "title": "Nodes",
+    "statusTitle": "Nodes Status",
+    "playing": "Playing",
+    "memory": "Memory",
+    "loadFailed": "Failed to load node status.",
     "active": "Active",
     "disconnected": "Disconnected",
     "ping": "Ping",
@@ -136,6 +158,8 @@
     "desc": "Browse guilds, filter by playback state, or search by guild ID.",
     "searchPlaceholder": "Search servers...",
     "idPlaceholder": "Filter by exact guild ID",
+    "guildId": "Guild ID",
+    "loadFailed": "Failed to load server list.",
     "playingOnly": "Playing Only",
     "allStates": "All States",
     "playing": "Playing",
@@ -187,7 +211,15 @@
       "available": "Available",
       "unavailable": "Unavailable",
       "capabilitiesDesc": "Voice channel members are available from cached voice states while users are connected.",
-      "notConfigured": "Not configured"
+      "notConfigured": "Not configured",
+      "trackThumbnail": "Track thumbnail",
+      "connectedCount": "{count} connected",
+      "voiceStatus": {
+        "deafened": "Deafened",
+        "muted": "Muted",
+        "streaming": "Streaming",
+        "video": "Video"
+      }
     }
   }
 }

@@ -21,11 +21,22 @@
     "notRequired": "Gerekli Değil",
     "send": "Gönder",
     "cancel": "İptal Et",
-    "apply": "Uygula"
+    "apply": "Uygula",
+    "confirm": "Onayla",
+    "ok": "Tamam",
+    "close": "Kapat",
+    "previous": "Önceki",
+    "next": "Sonraki",
+    "pageOf": "Sayfa {page} / {total}",
+    "noPages": "Sayfa yok"
   },
   "index": {
     "refreshIn": "{countdown} saniye içinde yenile",
     "systemInfo": "Sistem Bilgisi",
+    "startupTime": "Başlangıç Zamanı",
+    "summaryLoadFailed": "Bot özeti yüklenemedi.",
+    "runtimeLoadFailed": "Çalışma zamanı durumu yüklenemedi.",
+    "intentsLoadFailed": "Intent yapılandırması yüklenemedi.",
     "guildOverview": "Sunucu Genel Bakış",
     "totalGuilds": "Toplam Sunucu",
     "shards": "Shardlar",
@@ -76,7 +87,13 @@
     "running": "Çalışıyor",
     "stopped": "Durduruldu",
     "starting": "Başlatılıyor",
+    "restart": "Yeniden Başlat",
     "restarting": "Yeniden Başlatılıyor",
+    "statusLoadFailed": "Yerel düğüm durumu yüklenemedi.",
+    "restartSuccess": "Yerel düğüm başarıyla yeniden başlatıldı.",
+    "restartFailed": "Yerel düğüm yeniden başlatılamadı.",
+    "stopSuccess": "Yerel düğüm durduruldu.",
+    "stopFailed": "Yerel düğüm durdurulamadı.",
     "logs": "Günlükler",
     "clear": "Temizle",
     "stop": "Durdur",
@@ -91,7 +108,8 @@
     "title": "Günlükler",
     "autoScroll": "Otomatik Kaydır",
     "clear": "Temizle",
-    "searchLogs": "Günlüklerde ara..."
+    "searchLogs": "Günlüklerde ara...",
+    "loadingOlder": "Eski günlükler yükleniyor..."
   },
   "maintenance": {
     "title": "Bakım",
@@ -105,6 +123,10 @@
   },
   "nodes": {
     "title": "Düğümler",
+    "statusTitle": "Düğüm Durumu",
+    "playing": "Oynatılan",
+    "memory": "Bellek",
+    "loadFailed": "Düğüm durumu yüklenemedi.",
     "active": "Aktif",
     "disconnected": "Bağlantı Kesildi",
     "ping": "Gecikme",
@@ -136,6 +158,8 @@
     "desc": "Sunuculara göz atın, oynatma durumuna göre filtreleyin veya sunucu ID'si ile arayın.",
     "searchPlaceholder": "Sunucu ara...",
     "idPlaceholder": "Tam sunucu ID'sine göre filtrele",
+    "guildId": "Sunucu ID",
+    "loadFailed": "Sunucu listesi yüklenemedi.",
     "playingOnly": "Sadece Oynatılanlar",
     "allStates": "Tüm Durumlar",
     "playing": "Oynatılıyor",
@@ -187,7 +211,15 @@
       "available": "Kullanılabilir",
       "unavailable": "Kullanılamaz",
       "capabilitiesDesc": "Ses kanalı üyeleri, kullanıcılar bağlıyken önbelleğe alınmış ses durumlarından alınabilir.",
-      "notConfigured": "Yapılandırılmadı"
+      "notConfigured": "Yapılandırılmadı",
+      "trackThumbnail": "Parça küçük resmi",
+      "connectedCount": "{count} bağlı",
+      "voiceStatus": {
+        "deafened": "Sağırlaştırıldı",
+        "muted": "Susturuldu",
+        "streaming": "Yayın yapıyor",
+        "video": "Kamera"
+      }
     }
   }
 }

@@ -21,11 +21,22 @@
     "notRequired": "非必要",
     "send": "發送",
     "cancel": "取消",
-    "apply": "套用"
+    "apply": "套用",
+    "confirm": "確認",
+    "ok": "確定",
+    "close": "關閉",
+    "previous": "上一頁",
+    "next": "下一頁",
+    "pageOf": "第 {page} / {total} 頁",
+    "noPages": "無頁面"
   },
   "index": {
     "refreshIn": "{countdown} 秒後更新",
     "systemInfo": "系統資訊",
+    "startupTime": "啟動時間",
+    "summaryLoadFailed": "無法載入機器人摘要。",
+    "runtimeLoadFailed": "無法載入運行狀態。",
+    "intentsLoadFailed": "無法載入意向設定。",
     "guildOverview": "伺服器概覽",
     "totalGuilds": "總伺服器數",
     "shards": "分片 (Shards)",
@@ -76,7 +87,13 @@
     "running": "運行中",
     "stopped": "已停止",
     "starting": "啟動中",
+    "restart": "重啟",
     "restarting": "重啟中",
+    "statusLoadFailed": "無法載入本地節點狀態。",
+    "restartSuccess": "本地節點已成功重啟。",
+    "restartFailed": "無法重啟本地節點。",
+    "stopSuccess": "本地節點已停止。",
+    "stopFailed": "無法停止本地節點。",
     "logs": "日誌",
     "clear": "清除",
     "stop": "停止",
@@ -91,7 +108,8 @@
     "title": "日誌",
     "autoScroll": "自動滾動",
     "clear": "清除",
-    "searchLogs": "搜尋日誌..."
+    "searchLogs": "搜尋日誌...",
+    "loadingOlder": "正在載入較早的日誌..."
   },
   "maintenance": {
     "title": "維護",
@@ -105,6 +123,10 @@
   },
   "nodes": {
     "title": "節點",
+    "statusTitle": "節點狀態",
+    "playing": "播放中",
+    "memory": "記憶體",
+    "loadFailed": "無法載入節點狀態。",
     "active": "活躍",
     "disconnected": "已中斷連接",
     "ping": "延遲 (Ping)",
@@ -136,6 +158,8 @@
     "desc": "瀏覽伺服器、依播放狀態過濾或依伺服器 ID 搜尋。",
     "searchPlaceholder": "搜尋伺服器...",
     "idPlaceholder": "依精確伺服器 ID 過濾",
+    "guildId": "伺服器 ID",
+    "loadFailed": "無法載入伺服器列表。",
     "playingOnly": "僅播放中",
     "allStates": "所有狀態",
     "playing": "播放中",
@@ -187,7 +211,15 @@
       "available": "可用",
       "unavailable": "不可用",
       "capabilitiesDesc": "語音頻道成員可在使用者連線時，從快取的語音狀態中取得。",
-      "notConfigured": "未設定"
+      "notConfigured": "未設定",
+      "trackThumbnail": "曲目縮圖",
+      "connectedCount": "{count} 人連線中",
+      "voiceStatus": {
+        "deafened": "已拒聽",
+        "muted": "已靜音",
+        "streaming": "直播中",
+        "video": "視訊中"
+      }
     }
   }
 }

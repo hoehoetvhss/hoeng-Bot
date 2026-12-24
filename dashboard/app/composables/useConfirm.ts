@@ -34,9 +34,9 @@ const isOpen = ref(false);
 const isAlertMode = ref(false);
 const dialogTitle = ref('');
 const dialogMessage = ref('');
-const confirmLabel = ref('Confirm');
-const cancelLabel = ref('Cancel');
-const okLabel = ref('OK');
+const confirmLabel = ref('');
+const cancelLabel = ref('');
+const okLabel = ref('');
 
 let resolveCallback: ((result: boolean) => void) | null = null;
 
@@ -58,8 +58,8 @@ export const useConfirm = () => {
 
         dialogTitle.value = opts.title;
         dialogMessage.value = opts.message;
-        confirmLabel.value = opts.confirmLabel ?? 'Confirm';
-        cancelLabel.value = opts.cancelLabel ?? 'Cancel';
+        confirmLabel.value = opts.confirmLabel ?? '';
+        cancelLabel.value = opts.cancelLabel ?? '';
         isAlertMode.value = false;
         isOpen.value = true;
 
@@ -84,7 +84,7 @@ export const useConfirm = () => {
 
         dialogTitle.value = opts.title;
         dialogMessage.value = opts.message;
-        okLabel.value = opts.okLabel ?? 'OK';
+        okLabel.value = opts.okLabel ?? '';
         isAlertMode.value = true;
         isOpen.value = true;
 

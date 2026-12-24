@@ -82,12 +82,7 @@
                         v-model="currentLocale"
                         class="w-full bg-transparent text-sm font-medium text-snow focus:outline-none cursor-pointer"
                     >
-                        <option
-                            v-for="loc in locales"
-                            :key="loc.code"
-                            :value="loc.code"
-                            class="bg-surface text-snow"
-                        >
+                        <option v-for="loc in locales" :key="loc.code" :value="loc.code" class="bg-surface text-snow">
                             {{ loc.name }}
                         </option>
                     </select>
@@ -132,18 +127,22 @@ const currentLocale = computed({
     get: () => locale.value,
     set: (val) => {
         setLocale(val);
-    }
+    },
 });
 
 // Synchronize defaultLocale
-watch(() => botStore.summary?.i18n?.defaultLocale, (newDefault) => {
-    if (newDefault) {
-        const i18nCookie = useCookie('i18n_redirected');
-        if (!i18nCookie.value) {
-            setLocale(newDefault);
+watch(
+    () => botStore.summary?.i18n?.defaultLocale,
+    (newDefault) => {
+        if (newDefault) {
+            const i18nCookie = useCookie('i18n_redirected');
+            if (!i18nCookie.value) {
+                setLocale(newDefault);
+            }
         }
-    }
-}, { immediate: true });
+    },
+    { immediate: true },
+);
 
 async function handleLogout() {
     loggingOut.value = true;

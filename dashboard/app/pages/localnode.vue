@@ -24,7 +24,7 @@
                 v-if="localNodeStore.error && !localNodeStore.summary"
                 class="shrink-0 rounded-2xl bg-panel p-6 text-center text-danger shadow"
             >
-                {{ localNodeStore.error }}
+                {{ $t(localNodeStore.error) }}
             </div>
 
             <template v-else>
@@ -34,7 +34,9 @@
                         <!-- Status fields (horizontal) -->
                         <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
                             <div class="flex items-center gap-2">
-                                <span class="text-[11px] font-semibold tracking-wide text-muted">{{ $t('common.status') }}</span>
+                                <span class="text-[11px] font-semibold tracking-wide text-muted">{{
+                                    $t('common.status')
+                                }}</span>
                                 <span
                                     class="rounded-full px-2.5 py-0.5 text-xs font-semibold"
                                     :class="
@@ -47,25 +49,33 @@
                                 </span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <span class="text-[11px] font-semibold tracking-wide text-muted">{{ $t('localnode.process') }}</span>
+                                <span class="text-[11px] font-semibold tracking-wide text-muted">{{
+                                    $t('localnode.process')
+                                }}</span>
                                 <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold" :class="processClass">
                                     {{ processLabel }}
                                 </span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <span class="text-[11px] font-semibold tracking-wide text-muted">{{ $t('localnode.pid') }}</span>
+                                <span class="text-[11px] font-semibold tracking-wide text-muted">{{
+                                    $t('localnode.pid')
+                                }}</span>
                                 <span class="text-sm font-medium text-snow">
                                     {{ localNodeStore.summary?.process.pid ?? '—' }}
                                 </span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <span class="text-[11px] font-semibold tracking-wide text-muted">{{ $t('localnode.port') }}</span>
+                                <span class="text-[11px] font-semibold tracking-wide text-muted">{{
+                                    $t('localnode.port')
+                                }}</span>
                                 <span class="text-sm font-medium text-snow">
                                     {{ localNodeStore.summary?.process.port ?? '—' }}
                                 </span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <span class="text-[11px] font-semibold tracking-wide text-muted">{{ $t('localnode.autoRestart') }}</span>
+                                <span class="text-[11px] font-semibold tracking-wide text-muted">{{
+                                    $t('localnode.autoRestart')
+                                }}</span>
                                 <span
                                     class="rounded-full px-2.5 py-0.5 text-xs font-semibold"
                                     :class="
@@ -74,7 +84,11 @@
                                             : 'bg-line/50 text-muted'
                                     "
                                 >
-                                    {{ localNodeStore.summary?.process.autoRestart ? $t('common.enabled') : $t('common.disabled') }}
+                                    {{
+                                        localNodeStore.summary?.process.autoRestart
+                                            ? $t('common.enabled')
+                                            : $t('common.disabled')
+                                    }}
                                 </span>
                             </div>
                         </div>
@@ -95,7 +109,11 @@
                                     class="inline-block size-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
                                 />
                                 <Icon v-else name="lucide:refresh-cw" class="size-4" />
-                                {{ $t('localnode.restarting') }}
+                                {{
+                                    localNodeStore.controlLoading && currentAction === 'restart'
+                                        ? $t('localnode.restarting')
+                                        : $t('localnode.restart')
+                                }}
                             </button>
                             <button
                                 class="flex items-center gap-2 rounded-xl bg-danger px-4 py-2 text-sm font-semibold text-white transition hover:opacity-85 disabled:opacity-50"
@@ -122,7 +140,7 @@
                         class="mt-3 text-sm"
                         :class="localNodeStore.controlSuccess ? 'text-online' : 'text-danger'"
                     >
-                        {{ localNodeStore.controlMessage }}
+                        {{ $t(localNodeStore.controlMessage) }}
                     </p>
                 </div>
 
@@ -138,7 +156,9 @@
                 <div v-else class="flex min-h-0 flex-1 flex-col gap-3 rounded-2xl bg-panel p-4 shadow">
                     <div class="flex shrink-0 items-center justify-between">
                         <div>
-                            <h2 class="text-[13px] font-semibold tracking-wide text-muted">{{ $t('localnode.logs') }}</h2>
+                            <h2 class="text-[13px] font-semibold tracking-wide text-muted">
+                                {{ $t('localnode.logs') }}
+                            </h2>
                             <p class="mt-0.5 text-xs text-muted">{{ $t('localnode.scrollNotice') }}</p>
                         </div>
                         <span class="rounded-full bg-surface px-3 py-1 text-xs text-fog">

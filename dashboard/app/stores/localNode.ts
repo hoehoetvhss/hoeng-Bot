@@ -24,7 +24,7 @@ export const useLocalNodeStore = defineStore('localNode', () => {
         } catch {
             // Only surface the error if we have never loaded successfully before
             if (!summary.value) {
-                error.value = 'Unable to load local node status.';
+                error.value = 'localnode.statusLoadFailed';
             }
         } finally {
             loading.value = false;
@@ -37,11 +37,11 @@ export const useLocalNodeStore = defineStore('localNode', () => {
         try {
             const api = useApi();
             const state = await api.ensureLocalNodeProcess(true);
-            controlMessage.value = 'Local node restarted successfully.';
+            controlMessage.value = 'localnode.restartSuccess';
             controlSuccess.value = true;
             return state;
         } catch {
-            controlMessage.value = 'Failed to restart the local node.';
+            controlMessage.value = 'localnode.restartFailed';
             controlSuccess.value = false;
             return null;
         } finally {
@@ -55,11 +55,11 @@ export const useLocalNodeStore = defineStore('localNode', () => {
         try {
             const api = useApi();
             await api.stopLocalNodeProcess();
-            controlMessage.value = 'Local node stopped.';
+            controlMessage.value = 'localnode.stopSuccess';
             controlSuccess.value = true;
             return true;
         } catch {
-            controlMessage.value = 'Failed to stop the local node.';
+            controlMessage.value = 'localnode.stopFailed';
             controlSuccess.value = false;
             return false;
         } finally {

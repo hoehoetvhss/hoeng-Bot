@@ -20,7 +20,7 @@ export const useNodesStore = defineStore('nodes', () => {
             const api = useApi();
             items.value = (await api.getNodes()).items;
         } catch {
-            error.value = 'Failed to load node status.';
+            error.value = 'nodes.loadFailed';
         } finally {
             loading.value = false;
         }

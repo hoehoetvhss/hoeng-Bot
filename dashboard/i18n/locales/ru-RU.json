@@ -21,11 +21,22 @@
     "notRequired": "Не требуется",
     "send": "Отправить",
     "cancel": "Отмена",
-    "apply": "Применить"
+    "apply": "Применить",
+    "confirm": "Подтвердить",
+    "ok": "ОК",
+    "close": "Закрыть",
+    "previous": "Назад",
+    "next": "Далее",
+    "pageOf": "Страница {page} / {total}",
+    "noPages": "Нет страниц"
   },
   "index": {
     "refreshIn": "Обновление через {countdown} сек",
     "systemInfo": "Системная информация",
+    "startupTime": "Время запуска",
+    "summaryLoadFailed": "Не удалось загрузить сводку бота.",
+    "runtimeLoadFailed": "Не удалось загрузить состояние среды выполнения.",
+    "intentsLoadFailed": "Не удалось загрузить конфигурацию намерений.",
     "guildOverview": "Обзор серверов",
     "totalGuilds": "Всего серверов",
     "shards": "Шарды",
@@ -76,7 +87,13 @@
     "running": "Запущен",
     "stopped": "Остановлен",
     "starting": "Запуск",
+    "restart": "Перезапустить",
     "restarting": "Перезапуск",
+    "statusLoadFailed": "Не удалось загрузить статус локального узла.",
+    "restartSuccess": "Локальный узел успешно перезапущен.",
+    "restartFailed": "Не удалось перезапустить локальный узел.",
+    "stopSuccess": "Локальный узел остановлен.",
+    "stopFailed": "Не удалось остановить локальный узел.",
     "logs": "Логи",
     "clear": "Очистить",
     "stop": "Остановить",
@@ -91,7 +108,8 @@
     "title": "Логи",
     "autoScroll": "Автопрокрутка",
     "clear": "Очистить",
-    "searchLogs": "Поиск по логам..."
+    "searchLogs": "Поиск по логам...",
+    "loadingOlder": "Загрузка старых логов..."
   },
   "maintenance": {
     "title": "Обслуживание",
@@ -105,6 +123,10 @@
   },
   "nodes": {
     "title": "Узлы",
+    "statusTitle": "Статус узлов",
+    "playing": "Воспроизведение",
+    "memory": "Память",
+    "loadFailed": "Не удалось загрузить статус узлов.",
     "active": "Активен",
     "disconnected": "Отключен",
     "ping": "Пинг",
@@ -136,6 +158,8 @@
     "desc": "Обзор серверов, фильтрация по состоянию воспроизведения или поиск по ID сервера.",
     "searchPlaceholder": "Поиск серверов...",
     "idPlaceholder": "Фильтр по точному ID сервера",
+    "guildId": "ID сервера",
+    "loadFailed": "Не удалось загрузить список серверов.",
     "playingOnly": "Только воспроизведение",
     "allStates": "Все состояния",
     "playing": "Воспроизведение",
@@ -147,10 +171,10 @@
     "details": {
       "title": "Детали сервера",
       "backToServers": "Назад к серверам",
-      "notFoundTitle": "Server Not Found",
-      "notFoundDesc": "Guild \"{id}\" could not be found or the bot has already left this server.",
-      "loadFailedTitle": "Failed to Load",
-      "loadFailedDesc": "Unable to load server details right now.",
+      "notFoundTitle": "Сервер не найден",
+      "notFoundDesc": "Сервер \"{id}\" не найден или бот уже покинул этот сервер.",
+      "loadFailedTitle": "Ошибка загрузки",
+      "loadFailedDesc": "Не удалось загрузить данные сервера.",
       "guildId": "ID Сервера {id}",
       "owner": "Владелец",
       "preferredLocale": "Язык сервера",
@@ -187,7 +211,15 @@
       "available": "Доступно",
       "unavailable": "Недоступно",
       "capabilitiesDesc": "Участники голосового канала доступны из кэшированных голосовых состояний, пока пользователи подключены.",
-      "notConfigured": "Не настроено"
+      "notConfigured": "Не настроено",
+      "trackThumbnail": "Обложка трека",
+      "connectedCount": "{count} подключено",
+      "voiceStatus": {
+        "deafened": "Звук отключен",
+        "muted": "Микрофон отключен",
+        "streaming": "Стриминг",
+        "video": "Видео"
+      }
     }
   }
 }

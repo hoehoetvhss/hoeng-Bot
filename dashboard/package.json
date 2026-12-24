@@ -14,30 +14,24 @@
     "author": "hoehoetvhs",
     "license": "MIT",
     "overrides": {
-        "@intlify/core": "^11.4.20",
-        "@intlify/core-base": "^11.4.20",
-        "@intlify/devtools-types": "^11.4.20",
-        "@intlify/message-compiler": "^11.4.20",
-        "@intlify/shared": "^11.4.20",
-        "devalue": "^6.0.3",
-        "js-yaml": "^5.5.0",
         "minimatch": "^11.0.8",
-        "vue-i18n": "^11.4.20"
+        "tar": "^8.0.2",
+        "terser": "^5.51.3"
     },
     "dependencies": {
-        "@nuxt/icon": "^2.6.2",
-        "@nuxtjs/i18n": "^10.6.0",
-        "@pinia/nuxt": "^1.0.3",
+        "@nuxt/icon": "^2.6.5",
+        "@nuxtjs/i18n": "^10.8.0",
+        "@pinia/nuxt": "^1.0.4",
         "@tailwindcss/vite": "^4.3.5",
-        "nuxt": "^4.6.4",
-        "pinia": "^4.1.0",
+        "nuxt": "^4.7.1",
+        "pinia": "^4.1.1",
         "tailwindcss": "^4.3.5",
-        "vue": "^3.5.45",
-        "vue-router": "^5.5.1"
+        "vue": "^3.5.48",
+        "vue-router": "^5.7.6"
     },
     "devDependencies": {
-        "@iconify-json/lucide": "^1.2.155",
-        "prettier": "^3.10.1"
+        "@iconify-json/lucide": "^1.2.169",
+        "prettier": "^3.10.3"
     },
     "engines": {
         "node": ">=22"

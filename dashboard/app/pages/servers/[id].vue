@@ -35,11 +35,7 @@
                 {{ isNotFound ? $t('servers.details.notFoundTitle') : $t('servers.details.loadFailedTitle') }}
             </h2>
             <p class="text-sm text-muted">
-                {{
-                    isNotFound
-                        ? $t('servers.details.notFoundDesc', { id: guildId })
-                        : loadError
-                }}
+                {{ isNotFound ? $t('servers.details.notFoundDesc', { id: guildId }) : loadError }}
             </p>
             <NuxtLink
                 v-if="isNotFound"
@@ -74,11 +70,13 @@
                         </span>
                     </div>
                     <p class="mt-1 text-sm text-sub">
-                        {{ $t('servers.details.guildId', { id: server.guild.id }) }} · {{ $t('servers.memberCount', { count: server.guild.memberCount ?? 0 }) }}
-                        · {{ $t('servers.shardId', { id: server.guild.shardId }) }}
+                        {{ $t('servers.details.guildId', { id: server.guild.id }) }} ·
+                        {{ $t('servers.memberCount', { count: server.guild.memberCount ?? 0 }) }} ·
+                        {{ $t('servers.shardId', { id: server.guild.shardId }) }}
                     </p>
                     <p class="text-xs text-muted">
-                        {{ $t('servers.details.owner') }} {{ server.guild.ownerId }} · {{ $t('servers.details.preferredLocale') }} {{ server.guild.preferredLocale }}
+                        {{ $t('servers.details.owner') }} {{ server.guild.ownerId }} ·
+                        {{ $t('servers.details.preferredLocale') }} {{ server.guild.preferredLocale }}
                     </p>
                 </div>
 
@@ -94,7 +92,9 @@
             <div class="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <!-- Guild snapshot -->
                 <div class="rounded-2xl bg-panel p-8 shadow">
-                    <h2 class="mb-4 text-[13px] font-semibold tracking-wide text-muted">{{ $t('servers.details.snapshot') }}</h2>
+                    <h2 class="mb-4 text-[13px] font-semibold tracking-wide text-muted">
+                        {{ $t('servers.details.snapshot') }}
+                    </h2>
                     <ul class="flex flex-col gap-2.5">
                         <li class="flex justify-between text-sm">
                             <span class="text-muted">{{ $t('servers.details.createdAt') }}</span>
@@ -126,22 +126,32 @@
 
                 <!-- Counts & channels -->
                 <div class="rounded-2xl bg-panel p-8 shadow">
-                    <h2 class="mb-4 text-[13px] font-semibold tracking-wide text-muted">{{ $t('servers.details.countsAndChannels') }}</h2>
+                    <h2 class="mb-4 text-[13px] font-semibold tracking-wide text-muted">
+                        {{ $t('servers.details.countsAndChannels') }}
+                    </h2>
                     <div class="mb-4 grid grid-cols-2 gap-4">
                         <div>
-                            <p class="text-[11px] font-semibold tracking-wide text-muted">{{ $t('servers.details.channels') }}</p>
+                            <p class="text-[11px] font-semibold tracking-wide text-muted">
+                                {{ $t('servers.details.channels') }}
+                            </p>
                             <p class="text-2xl font-bold text-snow">{{ server.guild.counts.channels }}</p>
                         </div>
                         <div>
-                            <p class="text-[11px] font-semibold tracking-wide text-muted">{{ $t('servers.details.text') }}</p>
+                            <p class="text-[11px] font-semibold tracking-wide text-muted">
+                                {{ $t('servers.details.text') }}
+                            </p>
                             <p class="text-2xl font-bold text-snow">{{ server.guild.counts.textChannels }}</p>
                         </div>
                         <div>
-                            <p class="text-[11px] font-semibold tracking-wide text-muted">{{ $t('servers.details.voice') }}</p>
+                            <p class="text-[11px] font-semibold tracking-wide text-muted">
+                                {{ $t('servers.details.voice') }}
+                            </p>
                             <p class="text-2xl font-bold text-snow">{{ server.guild.counts.voiceChannels }}</p>
                         </div>
                         <div>
-                            <p class="text-[11px] font-semibold tracking-wide text-muted">{{ $t('servers.details.roles') }}</p>
+                            <p class="text-[11px] font-semibold tracking-wide text-muted">
+                                {{ $t('servers.details.roles') }}
+                            </p>
                             <p class="text-2xl font-bold text-snow">{{ server.guild.counts.roles }}</p>
                         </div>
                     </div>
@@ -173,7 +183,9 @@
                 <!-- Playback -->
                 <div class="rounded-2xl bg-panel p-8 shadow">
                     <div class="mb-4 flex items-center justify-between">
-                        <h2 class="text-[13px] font-semibold tracking-wide text-muted">{{ $t('servers.details.playback') }}</h2>
+                        <h2 class="text-[13px] font-semibold tracking-wide text-muted">
+                            {{ $t('servers.details.playback') }}
+                        </h2>
                         <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold" :class="playbackBadgeClass">
                             {{ playbackLabel }}
                         </span>
@@ -184,7 +196,7 @@
                             <img
                                 v-if="thumbnailUrl"
                                 :src="thumbnailUrl"
-                                alt="Track thumbnail"
+                                :alt="$t('servers.details.trackThumbnail')"
                                 class="size-20 shrink-0 rounded-lg object-cover"
                             />
                             <div class="min-w-0 flex-1">
@@ -204,7 +216,8 @@
                                         {{ formatDuration(server.playback.currentTrack.durationMs) }}
                                     </span>
                                     <span class="rounded-full bg-surface px-2.5 py-0.5 text-xs text-sub">
-                                        Vol {{ server.playback.volume.current ?? '-' }}/{{ server.playback.volume.max }}
+                                        {{ $t('servers.details.volume') }}
+                                        {{ server.playback.volume.current ?? '-' }}/{{ server.playback.volume.max }}
                                     </span>
                                     <span class="rounded-full bg-surface px-2.5 py-0.5 text-xs text-sub">
                                         {{ $t('servers.details.repeat') }}: {{ server.playback.repeatMode }}
@@ -221,11 +234,14 @@
 
                 <!-- Voice snapshot -->
                 <div class="rounded-2xl bg-panel p-8 shadow">
-                    <h2 class="mb-4 text-[13px] font-semibold tracking-wide text-muted">{{ $t('servers.details.voiceSnapshot') }}</h2>
+                    <h2 class="mb-4 text-[13px] font-semibold tracking-wide text-muted">
+                        {{ $t('servers.details.voiceSnapshot') }}
+                    </h2>
 
                     <template v-if="server.voiceChannel">
                         <p class="mb-4 text-sm font-medium text-snow">
-                            {{ server.voiceChannel.name }} · {{ server.voiceChannel.memberCount }} connected
+                            {{ server.voiceChannel.name }} ·
+                            {{ $t('servers.details.connectedCount', { count: server.voiceChannel.memberCount }) }}
                         </p>
 
                         <div class="flex flex-col gap-3">
@@ -258,24 +274,24 @@
                                     <IconsDiscordDeafened
                                         v-if="member.isDeafened"
                                         class="size-4 text-danger"
-                                        title="Deafened"
+                                        :title="$t('servers.details.voiceStatus.deafened')"
                                     />
                                     <IconsDiscordMuted
                                         v-else-if="member.isMuted"
                                         class="size-4 text-danger"
-                                        title="Muted"
+                                        :title="$t('servers.details.voiceStatus.muted')"
                                     />
                                     <Icon
                                         v-if="member.isStreaming"
                                         name="lucide:cast"
                                         class="size-4 text-online"
-                                        title="Streaming"
+                                        :title="$t('servers.details.voiceStatus.streaming')"
                                     />
                                     <Icon
                                         v-if="member.hasVideo"
                                         name="lucide:video"
                                         class="size-4 text-online"
-                                        title="Video"
+                                        :title="$t('servers.details.voiceStatus.video')"
                                     />
                                 </div>
                             </div>
@@ -290,7 +306,9 @@
 
             <!-- Capabilities -->
             <div class="rounded-2xl bg-panel p-8 shadow">
-                <h2 class="mb-4 text-[13px] font-semibold tracking-wide text-muted">{{ $t('servers.details.capabilities') }}</h2>
+                <h2 class="mb-4 text-[13px] font-semibold tracking-wide text-muted">
+                    {{ $t('servers.details.capabilities') }}
+                </h2>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div
                         v-for="cap in capabilities"

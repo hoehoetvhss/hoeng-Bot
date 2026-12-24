@@ -36,7 +36,7 @@
                             <h2 :id="titleId" class="font-display text-lg font-bold text-snow">{{ dialogTitle }}</h2>
                             <button
                                 class="flex items-center justify-center rounded p-1 text-muted transition hover:text-snow"
-                                aria-label="Close"
+                                :aria-label="$t('common.close')"
                                 @click="handleCancel"
                             >
                                 <Icon name="lucide:x" class="size-5" />
@@ -55,7 +55,7 @@
                                 class="rounded-xl bg-hover px-5 py-2 text-sm font-medium text-snow transition hover:bg-surface"
                                 @click="handleCancel"
                             >
-                                {{ cancelLabel }}
+                                {{ cancelLabel || $t('common.cancel') }}
                             </button>
                             <button
                                 ref="primaryButtonRef"
@@ -63,7 +63,7 @@
                                 :class="isAlertMode ? 'bg-blurple hover:bg-blurple-dark' : 'bg-danger hover:opacity-85'"
                                 @click="handleConfirm"
                             >
-                                {{ isAlertMode ? okLabel : confirmLabel }}
+                                {{ isAlertMode ? okLabel || $t('common.ok') : confirmLabel || $t('common.confirm') }}
                             </button>
                         </div>
                     </div>

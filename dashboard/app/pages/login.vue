@@ -151,8 +151,7 @@ async function handleOAuth2Login() {
         const authorization = await api.createOAuth2AuthorizationUrl();
         window.location.assign(authorization.oauth2AuthorizationUrl);
     } catch (error) {
-        errorMsg.value =
-            error instanceof ApiError && error.detail ? error.detail : t('login.discordLoginUnable');
+        errorMsg.value = error instanceof ApiError && error.detail ? error.detail : t('login.discordLoginUnable');
     } finally {
         loading.value = false;
     }

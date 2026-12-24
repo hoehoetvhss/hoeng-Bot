@@ -56,7 +56,7 @@ export const useServersStore = defineStore('servers', () => {
             fetchedAt.value = Date.now();
             error.value = '';
         } catch {
-            error.value = 'Failed to load server list.';
+            error.value = 'servers.loadFailed';
         } finally {
             loading.value = false;
         }

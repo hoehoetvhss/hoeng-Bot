@@ -16,7 +16,7 @@
         <div class="rounded-2xl bg-panel p-4 shadow">
             <form class="flex flex-wrap items-end gap-3" @submit.prevent="applyFilters">
                 <div class="flex min-w-60 flex-col gap-1.5">
-                    <span class="text-[11px] font-semibold tracking-wide text-muted">Guild ID</span>
+                    <span class="text-[11px] font-semibold tracking-wide text-muted">{{ $t('servers.guildId') }}</span>
                     <input
                         v-model="guildIdInput"
                         class="w-full rounded-lg border border-line bg-input-bg px-4 py-2 text-sm text-snow outline-none placeholder:text-muted focus:border-blurple"
@@ -96,14 +96,16 @@
                         <span
                             v-if="server.isPlaying"
                             class="absolute -right-0.5 -top-0.5 size-3 rounded-full border-2 border-panel bg-online"
-                            title="Music playing"
+                            :title="$t('servers.playing')"
                         />
                     </div>
 
                     <!-- Server info -->
                     <div class="min-w-0 flex-1">
                         <p class="truncate text-[15px] font-semibold text-snow">{{ server.name }}</p>
-                        <p class="text-xs text-muted">{{ $t('servers.memberCount', { count: server.memberCount ?? 0 }) }}</p>
+                        <p class="text-xs text-muted">
+                            {{ $t('servers.memberCount', { count: server.memberCount ?? 0 }) }}
+                        </p>
                         <p class="text-xs text-muted">{{ $t('servers.shardId', { id: server.shardId }) }}</p>
                         <p class="truncate font-mono text-[11px] text-muted">{{ server.id }}</p>
                     </div>
