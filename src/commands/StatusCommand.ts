@@ -2,17 +2,16 @@ import i18next from 'i18next';
 
 import { BaseCommand } from './base/BaseCommand.js';
 import { CommandCategory } from '../@types/index.js';
-import { cst } from '../utils/constants.js';
 import { embeds } from '../embeds/index.js';
 import { uptime } from '../utils/functions/uptime.js';
 import { sysusage } from '../utils/functions/sysusage.js';
 
 import type { Client } from 'discord.js';
 import type { CommandContext } from './base/CommandContext.js';
-import type { Bot, CommandMetadata, SystemStatus } from '../@types/index.js';
+import type { BaseBot, Bot, CommandMetadata, SystemStatus } from '../@types/index.js';
 
 export class StatusCommand extends BaseCommand {
-    public getMetadata(_bot: Bot, lng?: string): CommandMetadata {
+    public getMetadata(_bot: BaseBot, lng?: string): CommandMetadata {
         return {
             name: 'status',
             aliases: ['info'],
@@ -32,7 +31,7 @@ export class StatusCommand extends BaseCommand {
         const restLatency = Math.max(1, Date.now() - pingStart);
         const botPing = `${restLatency}ms`;
         const apiPing = client.ws.ping > 0 ? Math.round(client.ws.ping) : 0;
-        const sysload = await sysusage.cpu();
+        const sysload = await sysusage.cpu(bot.logger.child('Command'));
         const pingList = await client.lavashark.nodesPing();
 
         // Get nodes status
@@ -55,34 +54,11 @@ export class StatusCommand extends BaseCommand {
             }
         }
 
-        // Get playing count from all shards
-        const playingResults = await client.shard!.broadcastEval(async (client) => {
-            return {
-                playing: client.lavashark.players.size,
-            };
-        });
-
-        // Refresh stats if needed
-        if (!bot.stats.lastRefresh || Date.now() - bot.stats.lastRefresh > cst.cacheExpiration) {
-            try {
-                const statsResults = await client.shard!.broadcastEval(async (client) => {
-                    await client.guilds.fetch();
-
-                    return {
-                        serverCount: client.guilds.cache.size,
-                        totalMembers: client.guilds.cache.reduce((acc, guild) => acc + guild.memberCount, 0),
-                    };
-                });
-
-                bot.stats.guildsCount = statsResults.map((shard) => shard.serverCount) || bot.stats.guildsCount;
-                bot.stats.lastRefresh = Date.now();
-            } catch (error) {
-                bot.logger.api(`[${bot.shardId}] Failed to get shard info: ${error}`);
-            }
-        }
-
-        const totalServerCount = bot.stats.guildsCount.reduce((acc, guilds) => acc + guilds, 0);
-        const totalPlaying = playingResults.reduce((acc, shard) => acc + shard.playing, 0);
+        // The controller knows the totals over all shards; this shard's own numbers stand in when it does not answer
+        const summary = (await client.shardReporter.requestSummary()) ?? {
+            guilds: client.guilds.cache.size,
+            players: client.lavashark.players.size,
+        };
 
         const systemStatus: SystemStatus = {
             load: sysload,
@@ -93,11 +69,11 @@ export class StatusCommand extends BaseCommand {
                 bot: botPing,
                 api: apiPing,
             },
-            serverCount: totalServerCount,
-            playing: totalPlaying,
+            serverCount: summary.guilds,
+            playing: summary.players,
         };
 
-        bot.logger.log(bot.shardId, 'nodesStatus: ' + JSON.stringify(nodesStatus));
+        bot.logger.child('Command').debug('Node status', { nodes: JSON.stringify(nodesStatus) });
 
         await context.reply({
             embeds: [

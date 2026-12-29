@@ -7,10 +7,14 @@ import type { Client, StringSelectMenuInteraction } from 'discord.js';
 import type { Bot } from '../../@types/index.js';
 
 export class NodeSelectHandler {
-    public static async handle(bot: Bot, client: Client, interaction: StringSelectMenuInteraction): Promise<void> {
+    public static async handle(
+        bot: Bot,
+        client: Client,
+        interaction: StringSelectMenuInteraction<'cached'>,
+    ): Promise<void> {
         if (interaction.customId !== 'select_node') return;
 
-        const lng = bot.guildLanguageManager?.get(interaction.guildId!) || bot.config.bot.i18n.defaultLocale;
+        const lng = bot.guildLanguageManager.get(interaction.guildId) || bot.config.bot.i18n.defaultLocale;
         const nodeName = interaction.values[0];
         const nodes = client.lavashark.nodes;
 
@@ -68,7 +72,7 @@ export class NodeSelectHandler {
                 components: [row],
             });
         } catch (error) {
-            bot.logger.error(bot.shardId, '[NodeSelectHandler] Error fetching node status: ' + error);
+            bot.logger.child('Command').error('Failed to fetch the node status', error);
         }
     }
 }

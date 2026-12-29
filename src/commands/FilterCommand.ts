@@ -3,8 +3,8 @@ import {
     ApplicationCommandOptionType,
     ButtonInteraction,
     Collection,
+    ComponentType,
     StringSelectMenuBuilder,
-    StringSelectMenuInteraction,
 } from 'discord.js';
 import i18next from 'i18next';
 
@@ -17,12 +17,12 @@ import { filtersConfig, PLUGIN_FILTER_LIMITS } from '../utils/constants.js';
 
 import type { Client } from 'discord.js';
 import type { Player } from 'lavashark';
-import type { Bot, CommandMetadata } from '../@types/index.js';
+import type { BaseBot, Bot, CommandMetadata } from '../@types/index.js';
 import type { PluginFilterKey, PresetFilterName } from '../lib/PlayerFilterManager.js';
 import type { CommandContext } from './base/CommandContext.js';
 
 export class FilterCommand extends BaseCommand {
-    public getMetadata(_bot: Bot, lng?: string): CommandMetadata {
+    public getMetadata(_bot: BaseBot, lng?: string): CommandMetadata {
         return {
             name: 'filter',
             aliases: ['eq', 'equalizer'],
@@ -594,60 +594,79 @@ export class FilterCommand extends BaseCommand {
         });
 
         const collector = msg.createMessageComponentCollector({
+            componentType: ComponentType.StringSelect,
             time: 20000,
             filter: (i) => i.user.id === context.user.id,
         });
 
-        collector.on('collect', async (i: StringSelectMenuInteraction) => {
+        collector.on('collect', async (i) => {
             if (i.customId !== SelectButtonId.Filter) return;
 
             const effectName = i.values[0];
 
-            if (effectName === 'clear') {
-                const preserveNormalization = Boolean(bot.guildNormalizationManager?.get(player.guildId));
-                await playerFilterManager.clearFilters(player, preserveNormalization);
-            } else {
-                if (!Object.keys(filtersConfig).includes(effectName)) {
-                    await context.reply({
-                        embeds: [embeds.textErrorMsg(bot, context.t('commands:MESSAGE_FILTER_NOT_FOUND'))],
-                        allowedMentions: { repliedUser: false },
-                    });
-                    collector.stop();
-                    return;
-                }
+            if (effectName !== 'clear' && !Object.keys(filtersConfig).includes(effectName)) {
+                await context.reply({
+                    embeds: [embeds.textErrorMsg(bot, context.t('commands:MESSAGE_FILTER_NOT_FOUND'))],
+                    allowedMentions: { repliedUser: false },
+                });
+                collector.stop();
+                return;
+            }
 
-                const unsupportedKey = await playerFilterManager.applyPreset(player, effectName as PresetFilterName);
-                if (unsupportedKey) {
-                    await i.deferUpdate();
-                    await msg
-                        .edit({
-                            embeds: [
-                                embeds.textErrorMsg(
-                                    bot,
-                                    context.t('commands:MESSAGE_FILTER_PLUGIN_UNSUPPORTED', { filter: unsupportedKey }),
-                                ),
-                            ],
-                            components: [],
-                            allowedMentions: { repliedUser: false },
-                        })
-                        .catch(() => bot.logger.discord(bot.shardId, 'Failed to edit deleted message.'));
-                    collector.stop();
-                    return;
+            await i.deferUpdate();
+
+            try {
+                if (effectName === 'clear') {
+                    const preserveNormalization = Boolean(bot.guildNormalizationManager?.get(player.guildId));
+                    await playerFilterManager.clearFilters(player, preserveNormalization);
+                } else {
+                    const unsupportedKey = await playerFilterManager.applyPreset(
+                        player,
+                        effectName as PresetFilterName,
+                    );
+                    if (unsupportedKey) {
+                        await msg
+                            .edit({
+                                embeds: [
+                                    embeds.textErrorMsg(
+                                        bot,
+                                        context.t('commands:MESSAGE_FILTER_PLUGIN_UNSUPPORTED', {
+                                            filter: unsupportedKey,
+                                        }),
+                                    ),
+                                ],
+                                components: [],
+                                allowedMentions: { repliedUser: false },
+                            })
+                            .catch(() => bot.logger.child('Command').warn('Failed to edit a deleted message'));
+                        collector.stop();
+                        return;
+                    }
                 }
+            } catch (error) {
+                bot.logger.child('Command').error('Command failed', error, { command: 'filter' });
+                await msg
+                    .edit({
+                        embeds: [embeds.textErrorMsg(bot, context.t('events:ERROR_COMMAND_EXECUTION'))],
+                        components: [],
+                        allowedMentions: { repliedUser: false },
+                    })
+                    .catch(() => bot.logger.child('Command').warn('Failed to edit a deleted message'));
+                collector.stop();
+                return;
             }
 
             if (context.isMessage()) {
                 await context.react('👍');
             }
 
-            await i.deferUpdate();
             await msg
                 .edit({
                     embeds: [embeds.filterMsg(bot, effectName, context.language)],
                     components: [],
                     allowedMentions: { repliedUser: false },
                 })
-                .catch(() => bot.logger.discord(bot.shardId, 'Failed to edit deleted message.'));
+                .catch(() => bot.logger.child('Command').warn('Failed to edit a deleted message'));
 
             collector.stop();
         });
@@ -660,7 +679,7 @@ export class FilterCommand extends BaseCommand {
                         components: [],
                         allowedMentions: { repliedUser: false },
                     })
-                    .catch(() => bot.logger.discord(bot.shardId, 'Failed to edit deleted message.'));
+                    .catch(() => bot.logger.child('Command').warn('Failed to edit a deleted message'));
             }
         });
     }
@@ -676,7 +695,7 @@ export class FilterCommand extends BaseCommand {
                 components: [],
                 allowedMentions: { repliedUser: false },
             })
-            .catch(() => bot.logger.discord(bot.shardId, 'Failed to edit message.'));
+            .catch(() => bot.logger.child('Command').warn('Failed to edit a message'));
     }
 
     async #replyPluginUnsupported(bot: Bot, context: CommandContext, filterKey: PluginFilterKey): Promise<void> {

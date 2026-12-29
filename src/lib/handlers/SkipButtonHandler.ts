@@ -4,7 +4,7 @@ import { DashboardButtonHandler } from './DashboardButtonHandler.js';
 import { PermissionManager } from '../PermissionManager.js';
 import { embeds } from '../../embeds/index.js';
 
-import type { Client, ButtonInteraction, GuildMember } from 'discord.js';
+import type { Client, ButtonInteraction } from 'discord.js';
 import type { Player } from 'lavashark';
 import type { Bot } from '../../@types/index.js';
 
@@ -15,7 +15,7 @@ export class SkipButtonHandler extends DashboardButtonHandler {
     public static async handle(
         bot: Bot,
         client: Client,
-        interaction: ButtonInteraction,
+        interaction: ButtonInteraction<'cached'>,
         player: Player,
     ): Promise<void> {
         // Check skip permission
@@ -23,7 +23,7 @@ export class SkipButtonHandler extends DashboardButtonHandler {
             return;
         }
 
-        const lng = bot.guildLanguageManager?.get(interaction.guildId!);
+        const lng = bot.guildLanguageManager.get(interaction.guildId);
 
         // Check if skip is restricted to requester only
         if (bot.config.command.requesterOnly.includes('skip')) {
@@ -37,7 +37,7 @@ export class SkipButtonHandler extends DashboardButtonHandler {
             const isAdmin = bot.config.bot.admin.includes(userId);
 
             // Check if user is DJ and DJ bypass is enabled for skip
-            const member = interaction.member as GuildMember | null;
+            const member = interaction.member;
             const isDJ = PermissionManager.hasDJCommandPermission(bot, userId, member, player);
             const canDJBypass = bot.config.command.requesterDjBypass.includes('skip') && isDJ;
 
@@ -51,11 +51,8 @@ export class SkipButtonHandler extends DashboardButtonHandler {
             }
         }
 
-        const hasMoreTracks = player.queue.tracks.length > 0 || player.repeatMode !== 0;
-
-        if (player.repeatMode === RepeatMode.TRACK) {
-            player.setRepeatMode(RepeatMode.OFF);
-        }
+        // Only a repeating queue takes the skipped track back
+        const hasMoreTracks = player.queue.tracks.length > 0 || player.repeatMode === RepeatMode.QUEUE;
 
         await player.skip();
 

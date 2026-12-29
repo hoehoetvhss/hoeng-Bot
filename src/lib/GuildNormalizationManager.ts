@@ -1,22 +1,20 @@
 import type { Bot, GuildNormalizationTableRow } from '../@types/index.js';
+import type { Logger } from './logger/Logger.js';
 import type { NormalizationFilterConfig } from './PlayerFilterManager.js';
 
 export class GuildNormalizationManager {
+    readonly #log: Logger;
     private readonly bot: Bot;
     private readonly guildNormalization: Map<string, NormalizationFilterConfig> = new Map();
 
     constructor(bot: Bot) {
         this.bot = bot;
+        this.#log = bot.logger.child('Normalization');
     }
 
     public initialize(): void {
         try {
-            const db = this.bot.databaseManager?.getDatabase();
-            if (!db) {
-                this.bot.logger.error(this.bot.shardId, '[GuildNormalizationManager] Database is not initialized.');
-                return;
-            }
-
+            const db = this.bot.databaseManager.getDatabase();
             const rows = db
                 .prepare('SELECT guild_id, max_amplitude, adaptive FROM guild_normalization')
                 .all() as unknown as GuildNormalizationTableRow[];
@@ -27,12 +25,9 @@ export class GuildNormalizationManager {
                 });
             }
 
-            this.bot.logger.log(
-                this.bot.shardId,
-                `[GuildNormalizationManager] Initialized with ${this.guildNormalization.size} guild-specific normalization setting(s)`,
-            );
+            this.#log.info('Loaded server normalization settings', { count: this.guildNormalization.size });
         } catch (error) {
-            this.bot.logger.error(this.bot.shardId, `[GuildNormalizationManager] Failed to initialize: ${error}`);
+            this.#log.error('Failed to initialize', error);
         }
     }
 
@@ -43,11 +38,6 @@ export class GuildNormalizationManager {
 
     public set(guildId: string, config: NormalizationFilterConfig): void {
         try {
-            if (!this.bot.databaseManager?.getDatabase()) {
-                this.bot.logger.error(this.bot.shardId, '[GuildNormalizationManager] Database is not initialized.');
-                return;
-            }
-
             this.bot.databaseManager.executeTransaction(
                 (db, id: string, maxAmplitude: number, adaptive: number) => {
                     db.prepare(
@@ -60,30 +50,23 @@ export class GuildNormalizationManager {
             );
             this.guildNormalization.set(guildId, { ...config });
         } catch (error) {
-            this.bot.logger.error(
-                this.bot.shardId,
-                `[GuildNormalizationManager] Failed to set normalization for guild ${guildId}: ${error}`,
-            );
+            this.#log.error('Failed to set normalization', error, { guildId });
         }
     }
 
     public clear(guildId: string): void {
         try {
-            if (!this.bot.databaseManager?.getDatabase()) {
-                this.bot.logger.error(this.bot.shardId, '[GuildNormalizationManager] Database is not initialized.');
-                return;
-            }
-
             this.bot.databaseManager.executeTransaction((db, id: string) => {
                 db.prepare('DELETE FROM guild_normalization WHERE guild_id = ?').run(id);
             }, guildId);
             this.guildNormalization.delete(guildId);
         } catch (error) {
-            this.bot.logger.error(
-                this.bot.shardId,
-                `[GuildNormalizationManager] Failed to clear normalization for guild ${guildId}: ${error}`,
-            );
+            this.#log.error('Failed to clear normalization', error, { guildId });
         }
+    }
+
+    public evict(guildId: string): void {
+        this.guildNormalization.delete(guildId);
     }
 
     public close(): void {

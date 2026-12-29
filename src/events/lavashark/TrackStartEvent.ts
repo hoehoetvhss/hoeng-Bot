@@ -1,8 +1,9 @@
 import { BaseLavaSharkEvent } from './base/BaseLavaSharkEvent.js';
 import { playerFilterManager } from '../../lib/PlayerFilterManager.js';
+import { PlayerSession } from '../../lib/PlayerSession.js';
+import { TrackFailureGuard } from '../../lib/TrackFailureGuard.js';
 import { TrackPrefetcher } from '../../lib/TrackPrefetcher.js';
 import { setVoiceChannelStatus } from '../../utils/functions/setVoiceStatus.js';
-import { applyPlayerVolume, getTargetVolume } from '../../utils/functions/playerVolume.js';
 
 import type { Client } from 'discord.js';
 import type { Player } from 'lavashark';
@@ -19,37 +20,36 @@ export class TrackStartEvent extends BaseLavaSharkEvent<'trackStart'> {
 
     public async execute(bot: Bot, client: Client, player: Player): Promise<void> {
         // Cancel auto-leave timeout when a track starts
-        if (player.autoLeaveTimeout) {
-            clearTimeout(player.autoLeaveTimeout);
-            player.autoLeaveTimeout = undefined;
-        }
+        PlayerSession.cancelAutoLeave(player);
+
+        TrackFailureGuard.started(player);
 
         const track = player.current;
         if (!track) return;
-
-        // Re-sync volume after playback starts in case initial setVolume raced with node assignment or play()
-        const targetVolume = getTargetVolume(bot, player);
-        if (player.volume !== targetVolume || player.setting?.volume !== targetVolume) {
-            await applyPlayerVolume(bot, player, targetVolume);
-        }
-
-        await playerFilterManager.ensureDefaultNormalization(bot, player);
-
+        await playerFilterManager.ensureDefaultNormalization(bot, player).catch((error) => {
+            bot.logger.child('Lavalink').warn('Failed to apply default normalization', {
+                guildId: player.guildId,
+                error: String(error),
+            });
+        });
         TrackPrefetcher.prefetchNext(bot, player);
         await client.dashboard.update(player, track);
 
-        // Set voice channel status with track info
-        if (track && player.voiceChannelId) {
-            const emojis = bot.config.bot.voiceStatusEmojis;
-            if (emojis.length > 0) {
-                const emoji = emojis[Math.floor(Math.random() * emojis.length)];
-                const statusText = this.#formatVoiceStatus(track.author, track.title);
-                await setVoiceChannelStatus(bot, client, player.voiceChannelId, `${emoji} ${statusText}`);
-            }
+        // Set voice channel status with track info; voice statuses are off when neither setting is filled in
+        const { voiceStatusEmojis: emojis, voiceStatusIdleText: idleText } = bot.config.bot;
+        if (player.voiceChannelId && (emojis.length > 0 || idleText)) {
+            const statusText = this.#formatVoiceStatus(track.author, track.title);
+            const emoji = emojis[Math.floor(Math.random() * emojis.length)];
+            await setVoiceChannelStatus(
+                bot,
+                client,
+                player.voiceChannelId,
+                emoji ? `${emoji} ${statusText}` : statusText,
+            );
         }
 
         // Save queue state and start periodic position saving
-        if (bot.config.queuePersistence.enabled && client.queuePersistence) {
+        if (bot.config.queuePersistence.enabled) {
             await client.queuePersistence.saveQueue(player);
             client.queuePersistence.startPeriodicSave(player);
         }
@@ -96,7 +96,7 @@ export class TrackStartEvent extends BaseLavaSharkEvent<'trackStart'> {
         const cleanedAuthor = author ? this.#cleanTitle(author) : author;
 
         const hasAuthor =
-            cleanedAuthor &&
+            cleanedAuthor !== undefined &&
             cleanedAuthor.trim() !== '' &&
             cleanedAuthor.toLowerCase() !== 'unknown' &&
             cleanedAuthor.toLowerCase() !== cleanedTitle.toLowerCase();
@@ -104,7 +104,7 @@ export class TrackStartEvent extends BaseLavaSharkEvent<'trackStart'> {
         // Check if the title already starts with the author name followed by a separator
         const titleAlreadyHasAuthor =
             hasAuthor &&
-            cleanedTitle.toLowerCase().startsWith(cleanedAuthor!.toLowerCase()) &&
+            cleanedTitle.toLowerCase().startsWith(cleanedAuthor.toLowerCase()) &&
             /^.+\s*[-–—:]\s/.test(cleanedTitle);
 
         let statusText: string;

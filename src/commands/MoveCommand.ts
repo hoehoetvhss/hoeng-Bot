@@ -5,10 +5,10 @@ import { CommandCategory } from '../@types/index.js';
 
 import type { Client } from 'discord.js';
 import type { CommandContext } from './base/CommandContext.js';
-import type { Bot, CommandMetadata } from '../@types/index.js';
+import type { BaseBot, Bot, CommandMetadata } from '../@types/index.js';
 
 export class MoveCommand extends BaseCommand {
-    public getMetadata(_bot: Bot, lng?: string): CommandMetadata {
+    public getMetadata(_bot: BaseBot, lng?: string): CommandMetadata {
         return {
             name: 'move',
             aliases: ['mv', 'swap', 'change'],
@@ -38,7 +38,7 @@ export class MoveCommand extends BaseCommand {
     }
 
     protected async run(bot: Bot, client: Client, context: CommandContext): Promise<void> {
-        const player = client.lavashark.getPlayer(context.guild!.id);
+        const player = client.lavashark.getPlayer(context.guildId);
 
         if (!player || !player.playing) {
             await context.replyEphemeralError(bot, context.t('commands:ERROR_NO_PLAYING'));
@@ -53,8 +53,8 @@ export class MoveCommand extends BaseCommand {
         let index1, index2: number;
 
         if (context.isInteraction()) {
-            index1 = Math.floor(context.getInteraction().options.getInteger('moveindex1')!);
-            index2 = Math.floor(context.getInteraction().options.getInteger('moveindex2')!);
+            index1 = Math.floor(context.getInteraction().options.getInteger('moveindex1', true));
+            index2 = Math.floor(context.getInteraction().options.getInteger('moveindex2', true));
         } else {
             index1 = parseInt(context.args[0], 10);
             index2 = parseInt(context.args[1], 10);
@@ -70,9 +70,9 @@ export class MoveCommand extends BaseCommand {
             }
         }
 
-        const isSuccess = player.queue.move(index1 - 1, index2 - 1);
+        const isSuccess = player.queue.swap(index1 - 1, index2 - 1);
 
-        if (isSuccess && bot.config.queuePersistence.enabled && client.queuePersistence) {
+        if (isSuccess && bot.config.queuePersistence.enabled) {
             await client.queuePersistence.saveQueue(player);
         }
 

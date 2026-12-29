@@ -1,3 +1,5 @@
+import type { ApplicationCommandOptionData } from 'discord.js';
+
 /**
  * Command category enumeration
  */
@@ -18,5 +20,5 @@ export interface CommandMetadata {
     voiceChannel: boolean;
     showHelp: boolean;
     sendTyping: boolean;
-    options: any[];
+    options: ApplicationCommandOptionData[];
 }

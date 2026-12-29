@@ -31,6 +31,9 @@ jobs:
       - name: Run Typecheck
         run: npm run typecheck
 
+      - name: Run Tests
+        run: npm test
+
   docker-build:
     needs: quality-check
     if: github.event_name == 'push' && github.ref_name == 'main'

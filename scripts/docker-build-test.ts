@@ -1,6 +1,6 @@
 import { assertIsError, buildImage, getImageReference, runDocker } from './docker.js';
 
-const EXPECTED_ENTRYPOINT = ['npm', 'run', 'start:server'];
+const EXPECTED_ENTRYPOINT = ['node', './dist/src/index.js'];
 const REQUIRED_PATHS = [
     '/bot/config.js',
     '/bot/dashboard/.output/public/index.html',
@@ -47,8 +47,8 @@ async function verifyRequiredFiles(imageReference: string): Promise<void> {
         "  console.error(`Missing image paths: ${missingPaths.join(', ')}`);",
         '  process.exit(1);',
         '}',
-        "const { DatabaseSync } = require('node:sqlite');",
-        "const database = new DatabaseSync(':memory:');",
+        "const Database = require('better-sqlite3');",
+        "const database = new Database(':memory:');",
         'database.close();',
         "console.log('Container runtime smoke test passed.');",
     ].join('\n');

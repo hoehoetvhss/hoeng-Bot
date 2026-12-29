@@ -1,5 +1,5 @@
 {
-    "name": "@hoeng-bot/dashboard",
+    "name": "@music-disc/dashboard",
     "version": "1.0.0",
     "type": "module",
     "private": true,
@@ -9,29 +9,24 @@
         "generate": "nuxt generate",
         "preview": "nuxt preview",
         "postinstall": "nuxt prepare",
-        "format": "prettier --write app"
+        "format": "prettier --write ."
     },
-    "author": "hoehoetvhs",
+    "author": "hmes98318",
     "license": "MIT",
-    "overrides": {
-        "minimatch": "^11.0.8",
-        "tar": "^8.0.2",
-        "terser": "^5.51.3"
-    },
     "dependencies": {
         "@nuxt/icon": "^2.6.5",
         "@nuxtjs/i18n": "^10.8.0",
-        "@pinia/nuxt": "^1.0.4",
+        "@pinia/nuxt": "^1.0.3",
         "@tailwindcss/vite": "^4.3.5",
         "nuxt": "^4.7.1",
-        "pinia": "^4.1.1",
+        "pinia": "^4.1.0",
         "tailwindcss": "^4.3.5",
-        "vue": "^3.5.48",
-        "vue-router": "^5.7.6"
+        "vue": "^3.5.47",
+        "vue-router": "^5.7.1"
     },
     "devDependencies": {
-        "@iconify-json/lucide": "^1.2.169",
-        "prettier": "^3.10.3"
+        "@iconify-json/lucide": "^1.2.165",
+        "prettier": "^3.10.2"
     },
     "engines": {
         "node": ">=22"

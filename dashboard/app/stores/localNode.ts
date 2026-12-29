@@ -1,86 +1,53 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import type { LocalNodeProcessState, LocalNodeSummary } from '~/composables/useApi';
+import type { LocalNodeSummary } from '~/composables/useApi';
 
 /**
  * Local Lavalink node store.
  * Manages the local node feature summary, process state, and control actions
- * (restart / stop) with loading and feedback states.
+ * (restart / stop) with their loading state. The caller tells how they went.
  */
 export const useLocalNodeStore = defineStore('localNode', () => {
     const summary = ref<LocalNodeSummary | null>(null);
     const loading = ref(true);
     const error = ref('');
     const controlLoading = ref(false);
-    const controlMessage = ref('');
-    const controlSuccess = ref(true);
 
     async function fetchSummary(): Promise<void> {
-        error.value = '';
         try {
             const api = useApi();
-            const next = await api.getLocalNodeSummary();
-            summary.value = next;
+            summary.value = await api.getLocalNodeSummary();
+            error.value = '';
         } catch {
-            // Only surface the error if we have never loaded successfully before
-            if (!summary.value) {
-                error.value = 'localnode.statusLoadFailed';
-            }
+            error.value = 'Unable to load local node status.';
         } finally {
             loading.value = false;
         }
     }
 
-    async function restart(): Promise<LocalNodeProcessState | null> {
+    /** Resolves to whether it worked */
+    async function control(request: () => Promise<unknown>): Promise<boolean> {
         controlLoading.value = true;
-        controlMessage.value = '';
         try {
-            const api = useApi();
-            const state = await api.ensureLocalNodeProcess(true);
-            controlMessage.value = 'localnode.restartSuccess';
-            controlSuccess.value = true;
-            return state;
-        } catch {
-            controlMessage.value = 'localnode.restartFailed';
-            controlSuccess.value = false;
-            return null;
-        } finally {
-            controlLoading.value = false;
-        }
-    }
-
-    async function stop(): Promise<boolean> {
-        controlLoading.value = true;
-        controlMessage.value = '';
-        try {
-            const api = useApi();
-            await api.stopLocalNodeProcess();
-            controlMessage.value = 'localnode.stopSuccess';
-            controlSuccess.value = true;
+            await request();
             return true;
         } catch {
-            controlMessage.value = 'localnode.stopFailed';
-            controlSuccess.value = false;
             return false;
         } finally {
             controlLoading.value = false;
         }
     }
 
-    function clearControlMessage(): void {
-        controlMessage.value = '';
-    }
+    const restart = () => control(() => useApi().ensureLocalNodeProcess(true));
+    const stop = () => control(() => useApi().stopLocalNodeProcess());
 
     return {
         summary,
         loading,
         error,
         controlLoading,
-        controlMessage,
-        controlSuccess,
         fetchSummary,
         restart,
         stop,
-        clearControlMessage,
     };
 });

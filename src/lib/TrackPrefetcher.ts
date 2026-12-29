@@ -53,10 +53,10 @@ export class TrackPrefetcher {
         try {
             const resolvedTrack = await this.buildWithRetry(targetTrack);
             if (!resolvedTrack) {
-                bot.logger.lavashark(
-                    bot.shardId,
-                    `[TrackPrefetcher] Failed to prefetch track "${targetTrack.title}" for guild "${player.guildId}"`,
-                );
+                bot.logger.child('TrackPrefetcher').debug('Failed to prefetch track', {
+                    guildId: player.guildId,
+                    title: targetTrack.title,
+                });
                 return;
             }
 
@@ -70,10 +70,10 @@ export class TrackPrefetcher {
             }
 
             player.queue.tracks[index] = resolvedTrack;
-            bot.logger.lavashark(
-                bot.shardId,
-                `[TrackPrefetcher] Prefetched next track "${resolvedTrack.title}" for guild "${player.guildId}"`,
-            );
+            bot.logger.child('TrackPrefetcher').debug('Prefetched next track', {
+                guildId: player.guildId,
+                title: resolvedTrack.title,
+            });
         } finally {
             this.pendingTracks.delete(targetTrack);
         }

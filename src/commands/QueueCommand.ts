@@ -7,10 +7,11 @@ import { ButtonsBuilder } from '../lib/builders/ButtonsBuilder.js';
 
 import type { Client } from 'discord.js';
 import type { CommandContext } from './base/CommandContext.js';
-import type { Bot, CommandMetadata } from '../@types/index.js';
+import type { BaseBot, Bot, CommandMetadata } from '../@types/index.js';
+import type { Player } from 'lavashark';
 
 export class QueueCommand extends BaseCommand {
-    public getMetadata(_bot: Bot, lng?: string): CommandMetadata {
+    public getMetadata(_bot: BaseBot, lng?: string): CommandMetadata {
         return {
             name: 'queue',
             aliases: ['q', 'list'],
@@ -25,7 +26,7 @@ export class QueueCommand extends BaseCommand {
     }
 
     protected async run(bot: Bot, client: Client, context: CommandContext): Promise<void> {
-        const player = client.lavashark.getPlayer(context.guild!.id);
+        const player = client.lavashark.getPlayer(context.guildId);
 
         if (!player || !player.playing) {
             await context.replyEphemeralError(bot, context.t('commands:ERROR_NO_PLAYING'));
@@ -67,7 +68,7 @@ export class QueueCommand extends BaseCommand {
             context.t('commands:REPEAT_MODE_ALL'),
         ];
         const repeatMode = player.repeatMode;
-        const row = ButtonsBuilder.createQueueButtons();
+        const row = ButtonsBuilder.createQueueButtons(context.language);
 
         player.setting.queuePage.msg = await context.reply({
             embeds: [embeds.queue(bot, description, methods[repeatMode], context.language)],
@@ -86,8 +87,8 @@ export class QueueCommand extends BaseCommand {
      */
     #buildQueueDescription(
         context: CommandContext,
-        player: any,
-        queueTracks: any[],
+        player: Player,
+        queueTracks: Player['queue']['tracks'],
         startIdx: number,
         curPage: number,
         maxPage: number,

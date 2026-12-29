@@ -4,6 +4,7 @@ import {
     Collection,
     StringSelectMenuBuilder,
     StringSelectMenuInteraction,
+    ComponentType,
 } from 'discord.js';
 import i18next from 'i18next';
 
@@ -13,10 +14,10 @@ import { embeds } from '../embeds/index.js';
 
 import type { Client } from 'discord.js';
 import type { CommandContext } from './base/CommandContext.js';
-import type { Bot, CommandMetadata } from '../@types/index.js';
+import type { BaseBot, Bot, CommandMetadata } from '../@types/index.js';
 
 export class HelpCommand extends BaseCommand {
-    public getMetadata(_bot: Bot, lng?: string): CommandMetadata {
+    public getMetadata(_bot: BaseBot, lng?: string): CommandMetadata {
         return {
             name: 'help',
             aliases: ['h'],
@@ -115,6 +116,7 @@ export class HelpCommand extends BaseCommand {
 
         // Create collector
         const collector = msg.createMessageComponentCollector({
+            componentType: ComponentType.StringSelect,
             time: 20000, // 20s
             filter: (i) => i.user.id === context.user.id,
         });
@@ -135,7 +137,7 @@ export class HelpCommand extends BaseCommand {
                     components: [],
                     allowedMentions: { repliedUser: false },
                 })
-                .catch(() => bot.logger.discord(bot.shardId, 'Failed to edit deleted message.'));
+                .catch(() => bot.logger.child('Command').warn('Failed to edit a deleted message'));
 
             collector.stop();
         });
@@ -148,7 +150,7 @@ export class HelpCommand extends BaseCommand {
                         components: [],
                         allowedMentions: { repliedUser: false },
                     })
-                    .catch(() => bot.logger.discord(bot.shardId, 'Failed to edit deleted message.'));
+                    .catch(() => bot.logger.child('Command').warn('Failed to edit a deleted message'));
             }
         });
     }

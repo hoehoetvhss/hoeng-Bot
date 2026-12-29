@@ -4,7 +4,7 @@ import type { BlacklistManager } from '../../lib/BlacklistManager.js';
 const isUserInBlacklist = (
     voiceChannel: VoiceBasedChannel | null | undefined,
     blacklist: string[],
-    blacklistManager?: BlacklistManager,
+    blacklistManager: BlacklistManager,
 ) => {
     if (!voiceChannel) {
         return [];
@@ -15,7 +15,7 @@ const isUserInBlacklist = (
 
     for (const member of voiceMembers.values()) {
         const inStaticList = blacklist.includes(member.user.id);
-        const inDynamicList = blacklistManager?.has(member.user.id) ?? false;
+        const inDynamicList = blacklistManager.has(member.user.id);
         if (inStaticList || inDynamicList) {
             blacklistedUsers.push({ name: member.user.username, value: member.user.id });
         }

@@ -1,18 +1,19 @@
 import { ChatInputCommandInteraction, Message, MessageFlags } from 'discord.js';
 import { embeds } from '../../embeds/index.js';
 
-import type { EmbedBuilder, Guild, GuildMember, TextBasedChannel, User } from 'discord.js';
-import type { Bot } from '../../@types/index.js';
+import type { BaseMessageOptions, EmbedBuilder, Guild, GuildMember, GuildTextBasedChannel, User } from 'discord.js';
+import type { TOptions } from 'i18next';
+import type { Bot, GuildCommandInteraction, GuildCommandSource, GuildMessage } from '../../@types/index.js';
 
 /**
  * Unified command context that abstracts Message and Interaction differences
  */
 export class CommandContext {
     public readonly bot: Bot;
-    readonly #source: Message | ChatInputCommandInteraction;
+    readonly #source: GuildCommandSource;
     #args: string[];
 
-    constructor(bot: Bot, source: Message | ChatInputCommandInteraction, args: string[] = []) {
+    constructor(bot: Bot, source: GuildCommandSource, args: string[] = []) {
         this.bot = bot;
         this.#source = source;
         this.#args = args;
@@ -37,7 +38,7 @@ export class CommandContext {
      * Should only be called after checking isMessage()
      * @throws Error if source is not a Message
      */
-    public getMessage(): Message {
+    public getMessage(): GuildMessage {
         if (this.#source instanceof Message) {
             return this.#source;
         }
@@ -50,7 +51,7 @@ export class CommandContext {
      * Should only be called after checking isInteraction()
      * @throws Error if source is not an Interaction
      */
-    public getInteraction(): ChatInputCommandInteraction {
+    public getInteraction(): GuildCommandInteraction {
         if (this.#source instanceof ChatInputCommandInteraction) {
             return this.#source;
         }
@@ -75,22 +76,30 @@ export class CommandContext {
     /**
      * Get the guild where command was invoked
      */
-    public get guild(): Guild | null {
+    public get guild(): Guild {
         return this.#source.guild;
     }
 
     /**
      * Get the guild member who invoked the command
      */
-    public get member(): GuildMember | null {
-        return this.#source.member as GuildMember | null;
+    public get member(): GuildMember {
+        return this.#source.member;
     }
 
     /**
-     * Get the channel where command was invoked
+     * Get the channel where command was invoked.
+     * `null` when the channel of a slash command is not cached.
      */
-    public get channel(): TextBasedChannel | null {
+    public get channel(): GuildTextBasedChannel | null {
         return this.#source.channel;
+    }
+
+    /**
+     * Get the id of the channel where command was invoked
+     */
+    public get channelId(): string {
+        return this.#source.channelId;
     }
 
     /**
@@ -103,7 +112,7 @@ export class CommandContext {
     /**
      * Get guild ID
      */
-    public get guildId(): string | null {
+    public get guildId(): string {
         return this.#source.guildId;
     }
 
@@ -111,28 +120,24 @@ export class CommandContext {
      * Get the language for the current guild
      */
     public get language(): string {
-        if (!this.guildId) return this.bot.config.bot.i18n.defaultLocale;
-        return this.bot.guildLanguageManager?.get(this.guildId) || this.bot.config.bot.i18n.defaultLocale;
+        return this.bot.guildLanguageManager.get(this.guildId) || this.bot.config.bot.i18n.defaultLocale;
     }
 
     /**
      * Translate a key using the guild's language
      */
-    public t(key: string, options?: any): string {
-        return this.bot.i18n.t(key, { ...options, lng: this.language }) as string;
+    public t(key: string, options?: TOptions): string {
+        return this.bot.i18n.t(key, { ...options, lng: this.language });
     }
 
     /**
      * Send typing indicator
      */
     public async sendTyping(): Promise<void> {
-        if (this.isMessage()) {
-            const message = this.#source as Message;
-            if ('sendTyping' in message.channel) {
-                await message.channel.sendTyping();
-            }
-        }
         // Slash commands don't need typing indicator (already deferred)
+        if (this.#source instanceof Message && 'sendTyping' in this.#source.channel) {
+            await this.#source.channel.sendTyping();
+        }
     }
 
     /**
@@ -141,9 +146,9 @@ export class CommandContext {
     public async reply(options: {
         embeds?: EmbedBuilder[];
         content?: string;
-        components?: any[];
+        components?: BaseMessageOptions['components'];
         allowedMentions?: { repliedUser: boolean };
-    }): Promise<Message> {
+    }): Promise<Message<true>> {
         const replyOptions = {
             ...options,
             allowedMentions: options.allowedMentions ?? { repliedUser: false },
@@ -151,17 +156,13 @@ export class CommandContext {
 
         const source = this.#source;
 
-        if (source instanceof Message) {
-            return await (source as Message).reply(replyOptions);
-        } else {
-            return (await (source as ChatInputCommandInteraction).editReply(replyOptions)) as Message;
-        }
+        return source instanceof Message ? await source.reply(replyOptions) : await source.editReply(replyOptions);
     }
 
     /**
      * Reply with a success message
      */
-    public async replySuccess(bot: Bot, message: string): Promise<Message> {
+    public async replySuccess(bot: Bot, message: string): Promise<Message<true>> {
         return await this.reply({
             embeds: [embeds.textSuccessMsg(bot, message)],
         });
@@ -170,7 +171,7 @@ export class CommandContext {
     /**
      * Reply with an error message
      */
-    public async replyError(bot: Bot, message: string): Promise<Message> {
+    public async replyError(bot: Bot, message: string): Promise<Message<true>> {
         return await this.reply({
             embeds: [embeds.textErrorMsg(bot, message)],
         });
@@ -200,7 +201,7 @@ export class CommandContext {
     /**
      * Reply with a warning message
      */
-    public async replyWarning(bot: Bot, message: string): Promise<Message> {
+    public async replyWarning(bot: Bot, message: string): Promise<Message<true>> {
         return await this.reply({
             embeds: [embeds.textWarningMsg(bot, message)],
         });
@@ -209,7 +210,7 @@ export class CommandContext {
     /**
      * Reply with a text message
      */
-    public async replyText(bot: Bot, message: string): Promise<Message> {
+    public async replyText(bot: Bot, message: string): Promise<Message<true>> {
         return await this.reply({
             embeds: [embeds.textMsg(bot, message)],
         });
@@ -219,8 +220,8 @@ export class CommandContext {
      * React to the message (only works for text commands)
      */
     public async react(emoji: string): Promise<void> {
-        if (this.isMessage()) {
-            await (this.#source as Message).react(emoji);
+        if (this.#source instanceof Message) {
+            await this.#source.react(emoji);
         }
     }
 
@@ -228,43 +229,28 @@ export class CommandContext {
      * Get integer option from slash command
      */
     public getIntegerOption(name: string): number | null {
-        if (this.isInteraction()) {
-            return (this.#source as ChatInputCommandInteraction).options.getInteger(name);
-        }
-        return null;
+        return this.#source instanceof ChatInputCommandInteraction ? this.#source.options.getInteger(name) : null;
     }
 
     /**
      * Get string option from slash command
      */
     public getStringOption(name: string): string | null {
-        if (this.isInteraction()) {
-            return (this.#source as ChatInputCommandInteraction).options.getString(name);
-        }
-        return null;
+        return this.#source instanceof ChatInputCommandInteraction ? this.#source.options.getString(name) : null;
     }
 
     /**
      * Get boolean option from slash command
      */
     public getBooleanOption(name: string): boolean | null {
-        if (this.isInteraction()) {
-            return (this.#source as ChatInputCommandInteraction).options.getBoolean(name);
-        }
-        return null;
+        return this.#source instanceof ChatInputCommandInteraction ? this.#source.options.getBoolean(name) : null;
     }
 
     public getNumberOption(name: string): number | null {
-        if (this.isInteraction()) {
-            return (this.#source as ChatInputCommandInteraction).options.getNumber(name);
-        }
-        return null;
+        return this.#source instanceof ChatInputCommandInteraction ? this.#source.options.getNumber(name) : null;
     }
 
     public getSubcommand(): string | null {
-        if (this.isInteraction()) {
-            return (this.#source as ChatInputCommandInteraction).options.getSubcommand(false);
-        }
-        return null;
+        return this.#source instanceof ChatInputCommandInteraction ? this.#source.options.getSubcommand(false) : null;
     }
 }

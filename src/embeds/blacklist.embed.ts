@@ -1,6 +1,5 @@
 import { EmbedBuilder } from 'discord.js';
 
-import type { HexColorString } from 'discord.js';
 import type { Bot } from '../@types/index.js';
 
 interface BlacklistedUser {
@@ -10,7 +9,7 @@ interface BlacklistedUser {
 
 const blacklist = (bot: Bot, userList: BlacklistedUser[], lng?: string): EmbedBuilder => {
     return new EmbedBuilder()
-        .setColor(bot.config.bot.embedsColors.message as HexColorString | number)
+        .setColor(bot.config.bot.embedsColors.message)
         .setTitle(bot.i18n.t('embeds:MESSAGE_BLACKLIST', { lng }))
         .setDescription('━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
         .addFields(userList)
@@ -19,7 +18,7 @@ const blacklist = (bot: Bot, userList: BlacklistedUser[], lng?: string): EmbedBu
 
 const blacklistList = (bot: Bot, userIds: string[], lng?: string): EmbedBuilder => {
     return new EmbedBuilder()
-        .setColor(bot.config.bot.embedsColors.message as HexColorString | number)
+        .setColor(bot.config.bot.embedsColors.message)
         .setTitle(bot.i18n.t('commands:MESSAGE_BLACKLIST_LIST_TITLE', { lng }))
         .setDescription(userIds.map((userId) => `<@${userId}>`).join('\n'))
         .setTimestamp();

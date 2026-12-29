@@ -1,19 +1,18 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ButtonInteraction, Collection } from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ButtonInteraction, Collection, ComponentType } from 'discord.js';
 import i18next from 'i18next';
 
 import { BaseCommand } from './base/BaseCommand.js';
 import { CommandCategory } from '../@types/index.js';
 import { embeds } from '../embeds/index.js';
 import { VolumeButtonId } from '../@types/index.js';
-import { applyPlayerVolume, getEffectiveVolume } from '../utils/functions/playerVolume.js';
 
 import type { Client } from 'discord.js';
 import type { Player } from 'lavashark';
 import type { CommandContext } from './base/CommandContext.js';
-import type { Bot, CommandMetadata } from '../@types/index.js';
+import type { BaseBot, Bot, CommandMetadata } from '../@types/index.js';
 
 export class VolumeCommand extends BaseCommand {
-    public getMetadata(bot: Bot, lng?: string): CommandMetadata {
+    public getMetadata(bot: BaseBot, lng?: string): CommandMetadata {
         return {
             name: 'volume',
             aliases: ['v'],
@@ -40,7 +39,7 @@ export class VolumeCommand extends BaseCommand {
     }
 
     protected async run(bot: Bot, client: Client, context: CommandContext): Promise<void> {
-        const player = client.lavashark.getPlayer(context.guild!.id);
+        const player = client.lavashark.getPlayer(context.guildId);
 
         if (!player || !player.playing) {
             await context.replyEphemeralError(bot, context.t('commands:ERROR_NO_PLAYING'));
@@ -72,10 +71,10 @@ export class VolumeCommand extends BaseCommand {
         bot: Bot,
         client: Client,
         context: CommandContext,
-        player: any,
+        player: Player,
         maxVolume: number,
     ): Promise<void> {
-        const currentVolume = getEffectiveVolume(bot, player);
+        const currentVolume = player.volume;
 
         const volume25Button = new ButtonBuilder()
             .setCustomId(VolumeButtonId.Volume25)
@@ -110,6 +109,7 @@ export class VolumeCommand extends BaseCommand {
         });
 
         const collector = msg.createMessageComponentCollector({
+            componentType: ComponentType.Button,
             time: 20000, // 20s
             filter: (i) => i.user.id === context.user.id,
         });
@@ -126,7 +126,7 @@ export class VolumeCommand extends BaseCommand {
             const newVolume = volumeMap[i.customId];
             if (!newVolume) return;
 
-            if (getEffectiveVolume(bot, player) === newVolume) {
+            if (player.volume === newVolume) {
                 await i.update({
                     embeds: [embeds.textWarningMsg(bot, context.t('commands:MESSAGE_VOLUME_SAME'))],
                     components: [],
@@ -144,9 +144,10 @@ export class VolumeCommand extends BaseCommand {
                 return collector.stop();
             }
 
-            await applyPlayerVolume(bot, player, newVolume);
+            player.setting.volume = newVolume;
+            await player.setVolume(newVolume);
 
-            await client.dashboard.update(player, player.current!);
+            if (player.current) await client.dashboard.update(player, player.current);
 
             await i.update({
                 embeds: [
@@ -168,7 +169,7 @@ export class VolumeCommand extends BaseCommand {
                         embeds: [embeds.textErrorMsg(bot, context.t('commands:ERROR_TIME_EXPIRED'))],
                         components: [],
                     })
-                    .catch(() => bot.logger.discord(bot.shardId, 'Failed to edit deleted message.'));
+                    .catch(() => bot.logger.child('Command').warn('Failed to edit a deleted message'));
             }
         });
     }
@@ -189,15 +190,15 @@ export class VolumeCommand extends BaseCommand {
             await context.react('👍');
         }
 
-        if (vol === null || vol === undefined || isNaN(vol)) {
+        if (!vol) {
             await context.replyError(
                 bot,
-                context.t('commands:MESSAGE_VOLUME_ARGS_ERROR', { volume: getEffectiveVolume(bot, player), maxVolume }),
+                context.t('commands:MESSAGE_VOLUME_ARGS_ERROR', { volume: player.volume, maxVolume }),
             );
             return;
         }
 
-        if (getEffectiveVolume(bot, player) === vol) {
+        if (player.volume === vol) {
             await context.replyEphemeralError(bot, context.t('commands:MESSAGE_VOLUME_SAME'));
             return;
         }
@@ -207,9 +208,10 @@ export class VolumeCommand extends BaseCommand {
             return;
         }
 
-        await applyPlayerVolume(bot, player, vol);
+        player.setting.volume = vol;
+        await player.setVolume(vol);
 
-        await client.dashboard.update(player, player.current!);
+        if (player.current) await client.dashboard.update(player, player.current);
 
         await context.replySuccess(bot, context.t('commands:MESSAGE_VOLUME_SUCCESS', { volume: vol, maxVolume }));
     }

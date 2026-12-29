@@ -22,6 +22,6 @@ export abstract class BaseDiscordEvent<DiscordEvents extends Events = Events> {
     public abstract execute(
         bot: Bot,
         client: Client,
-        ...args: DiscordEvents extends keyof ClientEvents ? ClientEvents[DiscordEvents] : any[]
+        ...args: DiscordEvents extends keyof ClientEvents ? ClientEvents[DiscordEvents] : unknown[]
     ): Promise<void> | void;
 }
