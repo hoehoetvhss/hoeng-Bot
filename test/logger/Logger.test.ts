@@ -79,11 +79,9 @@ describe('Logger', () => {
         const sink = new MemorySink();
         const logger = new Logger('main', [sink]);
         logger.addSecrets(['super-secret-token', 'short', null]);
-        logger
-            .child('Api')
-            .error('Token super-secret-token', new Error('bad super-secret-token'), {
-                header: 'Bot super-secret-token',
-            });
+        logger.child('Api').error('Token super-secret-token', new Error('bad super-secret-token'), {
+            header: 'Bot super-secret-token',
+        });
 
         assert.doesNotMatch(JSON.stringify(sink.records), /super-secret-token/);
         logger.info('short');

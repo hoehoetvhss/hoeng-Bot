@@ -1,5 +1,6 @@
 import { BaseLavaSharkEvent } from './base/BaseLavaSharkEvent.js';
 import { embeds } from '../../embeds/index.js';
+import { sanitizeTrackDuration } from '../../utils/functions/sanitizeTrackDuration.js';
 import { RadioSession } from '../../lib/RadioSession.js';
 
 import type { Client, MessageCreateOptions } from 'discord.js';
@@ -65,6 +66,9 @@ export class TrackAddEvent extends BaseLavaSharkEvent<'trackAdd'> {
         const firstTrack = playlist[0];
 
         if (!firstTrack) return;
+        for (const track of playlist) {
+            sanitizeTrackDuration(track);
+        }
 
         const lng = bot.guildLanguageManager.get(player.guildId);
         const subtitle = bot.i18n.t('events:MESSAGE_NOW_PLAYING_SUBTITLE', {
@@ -83,6 +87,7 @@ export class TrackAddEvent extends BaseLavaSharkEvent<'trackAdd'> {
      * @private
      */
     async #handleTrackAdd(bot: Bot, _client: Client, player: Player, track: Track): Promise<void> {
+        sanitizeTrackDuration(track);
         const lng = bot.guildLanguageManager.get(player.guildId);
         const subtitle = bot.i18n.t('events:MESSAGE_NOW_PLAYING_SUBTITLE', {
             author: track.author,

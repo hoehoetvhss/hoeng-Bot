@@ -49,12 +49,10 @@ export class VoiceStateUpdateEvent extends BaseDiscordEvent<Events.VoiceStateUpd
         blacklist: string[],
     ): Promise<void> {
         if (display) {
-            bot.logger
-                .child('VoiceState')
-                .debug('Member left a voice channel', {
-                    guild: oldState.member?.guild.name,
-                    user: oldState.member?.user.username,
-                });
+            bot.logger.child('VoiceState').debug('Member left a voice channel', {
+                guild: oldState.member?.guild.name,
+                user: oldState.member?.user.username,
+            });
         }
 
         // If the member who left is a bot, ignore

@@ -3,6 +3,7 @@ import { playerFilterManager } from '../../lib/PlayerFilterManager.js';
 import { PlayerSession } from '../../lib/PlayerSession.js';
 import { TrackFailureGuard } from '../../lib/TrackFailureGuard.js';
 import { TrackPrefetcher } from '../../lib/TrackPrefetcher.js';
+import { sanitizeTrackDuration } from '../../utils/functions/sanitizeTrackDuration.js';
 import { setVoiceChannelStatus } from '../../utils/functions/setVoiceStatus.js';
 
 import type { Client } from 'discord.js';
@@ -26,6 +27,7 @@ export class TrackStartEvent extends BaseLavaSharkEvent<'trackStart'> {
 
         const track = player.current;
         if (!track) return;
+        sanitizeTrackDuration(track);
         await playerFilterManager.ensureDefaultNormalization(bot, player).catch((error) => {
             bot.logger.child('Lavalink').warn('Failed to apply default normalization', {
                 guildId: player.guildId,

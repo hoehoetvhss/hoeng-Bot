@@ -134,12 +134,10 @@ export class ClientReadyEvent extends BaseDiscordEvent<Events.ClientReady> {
         try {
             // Connects to the voice channel
             await player.connect();
-            bot.logger
-                .child('App')
-                .info('Joining the voice channel', {
-                    channel: channel.name,
-                    channelId: bot.config.bot.specifyVoiceChannel,
-                });
+            bot.logger.child('App').info('Joining the voice channel', {
+                channel: channel.name,
+                channelId: bot.config.bot.specifyVoiceChannel,
+            });
 
             // Set idle voice status after auto-join
             if (bot.config.bot.voiceStatusIdleText && bot.config.bot.voiceStatusEmojis.length > 0) {
@@ -180,19 +178,15 @@ export class ClientReadyEvent extends BaseDiscordEvent<Events.ClientReady> {
             const channel = await this.#fetchChannel(client, bot.config.bot.specifyMessageChannel);
 
             if (!channel) {
-                bot.logger
-                    .child('App')
-                    .warn('specifyMessageChannel was not found, disabled', {
-                        channelId: bot.config.bot.specifyMessageChannel,
-                    });
+                bot.logger.child('App').warn('specifyMessageChannel was not found, disabled', {
+                    channelId: bot.config.bot.specifyMessageChannel,
+                });
                 bot.config.bot.specifyMessageChannel = null;
             } else {
-                bot.logger
-                    .child('App')
-                    .info('specifyMessageChannel is set', {
-                        channel: 'name' in channel ? channel.name : null,
-                        channelId: bot.config.bot.specifyMessageChannel,
-                    });
+                bot.logger.child('App').info('specifyMessageChannel is set', {
+                    channel: 'name' in channel ? channel.name : null,
+                    channelId: bot.config.bot.specifyMessageChannel,
+                });
             }
         }
 
@@ -201,22 +195,18 @@ export class ClientReadyEvent extends BaseDiscordEvent<Events.ClientReady> {
             const channel = await this.#fetchChannel(client, bot.config.bot.specifyVoiceChannel);
 
             if (channel?.type !== ChannelType.GuildVoice) {
-                bot.logger
-                    .child('App')
-                    .warn('specifyVoiceChannel was not found, disabled', {
-                        channelId: bot.config.bot.specifyVoiceChannel,
-                    });
+                bot.logger.child('App').warn('specifyVoiceChannel was not found, disabled', {
+                    channelId: bot.config.bot.specifyVoiceChannel,
+                });
                 bot.logger.child('App').warn('specifyVoiceChannel is incorrect, startupAutoJoin disabled');
 
                 bot.config.bot.specifyVoiceChannel = null;
                 bot.config.bot.startupAutoJoin = false;
             } else {
-                bot.logger
-                    .child('App')
-                    .info('specifyVoiceChannel is set', {
-                        channel: channel.name,
-                        channelId: bot.config.bot.specifyVoiceChannel,
-                    });
+                bot.logger.child('App').info('specifyVoiceChannel is set', {
+                    channel: channel.name,
+                    channelId: bot.config.bot.specifyVoiceChannel,
+                });
 
                 if (bot.config.bot.startupAutoJoin) {
                     bot.logger.child('App').info('startupAutoJoin is enabled');

@@ -215,12 +215,10 @@ export class InteractionCreateEvent extends BaseDiscordEvent<Events.InteractionC
                     allowedMentions: { repliedUser: false },
                 })
                 .catch((error) => {
-                    bot.logger
-                        .child('Command')
-                        .error('Failed to reply', error, {
-                            command: interaction.commandName,
-                            userId: interaction.user.id,
-                        });
+                    bot.logger.child('Command').error('Failed to reply', error, {
+                        command: interaction.commandName,
+                        userId: interaction.user.id,
+                    });
                 });
             return;
         }

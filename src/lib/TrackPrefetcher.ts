@@ -1,6 +1,7 @@
 import { ConnectionState } from 'lavashark';
 
 import { sleep } from '../utils/functions/lavasharkRequest.js';
+import { sanitizeTrackDuration } from '../utils/functions/sanitizeTrackDuration.js';
 
 import type { Player, Track } from 'lavashark';
 import type { Bot } from '../@types/index.js';
@@ -69,6 +70,7 @@ export class TrackPrefetcher {
                 return;
             }
 
+            sanitizeTrackDuration(resolvedTrack);
             player.queue.tracks[index] = resolvedTrack;
             bot.logger.child('TrackPrefetcher').debug('Prefetched next track', {
                 guildId: player.guildId,
